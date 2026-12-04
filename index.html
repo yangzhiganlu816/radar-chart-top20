@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            /* 默认金色，切换歌手时由脚本更新 */
+            /* 默认金色，切换条目时由脚本更新 */
             --theme-color: #D4AF37;
             --theme-rgb: 212,175,55;
             --theme-light: #E7CF7A;
@@ -17,13 +17,26 @@
             --theme-dark-rgb: 154,119,24;
             --theme-pale: #FFF5CF;
             --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+            --font-hud: "Ranking Inter", "Inter", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+            --font-mono: "Ranking Inter", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+            /* 克制的官方赛事数据图哑光深灰体系（HLTV Top 20 / 体育数据转播风格） */
+            --cs-bg-0: #0D0F13;
+            --cs-bg-1: #12151B;
+            --cs-bg-2: #171B23;
+            --cs-surface: #181C24;
+            --cs-surface-2: #1D222C;
+            --cs-line: rgba(255, 255, 255, 0.08);
+            --cs-line-strong: rgba(255, 255, 255, 0.14);
+            --cs-text-primary: #F2F4F8;
+            --cs-text-secondary: #94A0B2;
 
             --champagne-gold: var(--theme-color);
             --champagne-light: var(--theme-light);
             --champagne-dark: var(--theme-dark);
-            --champagne-glow: rgba(var(--theme-rgb), 0.6);
-            --gold-gradient: linear-gradient(135deg, var(--theme-dark) 0%, var(--theme-color) 50%, var(--theme-light) 100%);
-            --gold-text-gradient: linear-gradient(180deg, var(--theme-light) 0%, var(--theme-color) 50%, var(--theme-dark) 100%);
+            --champagne-glow: rgba(var(--theme-rgb), 0.35);
+            --gold-gradient: linear-gradient(135deg, var(--theme-dark) 0%, var(--theme-color) 52%, var(--theme-light) 100%);
+            --gold-text-gradient: linear-gradient(180deg, #FFFFFF 0%, #E7ECF3 100%);
         }
 
         body {
@@ -33,40 +46,16 @@
             text-rendering: optimizeLegibility;
             font-synthesis: none;
             overflow: hidden;
-            background: #000000;
-            color: #fff;
+            background: var(--cs-bg-0);
+            color: var(--cs-text-primary);
         }
 
-        /* 香槟金文字浮雕效果 */
         .gold-text-emboss {
-            background: var(--gold-text-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.8))
-                    drop-shadow(0 -1px 0 rgba(var(--theme-light-rgb),0.4))
-                    drop-shadow(1px 0 0 rgba(var(--theme-dark-rgb),0.3))
-                    drop-shadow(-1px 0 0 rgba(var(--theme-dark-rgb),0.3));
+            color: var(--cs-text-primary);
         }
 
-        /* 金箔纹理背景 */
         .gold-foil-texture {
-            background-image:
-                repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 2px,
-                    rgba(255,255,255,0.03) 2px,
-                    rgba(255,255,255,0.03) 4px
-                ),
-                repeating-linear-gradient(
-                    -45deg,
-                    transparent,
-                    transparent 2px,
-                    rgba(255,255,255,0.02) 2px,
-                    rgba(255,255,255,0.02) 4px
-                ),
-                var(--gold-gradient);
+            background: var(--gold-gradient);
         }
 
         #particles-canvas {
@@ -75,7 +64,7 @@
             width: 100vw; height: 100vh;
             z-index: 1;
             pointer-events: none;
-            opacity: 0.3;
+            opacity: 0.08;
         }
 
         .container { 
@@ -90,6 +79,7 @@
             overflow: hidden;
         }
 
+        /* ===== 16:9 官方数据图主画框（简洁哑光平面，无多余边框特效） ===== */
         .main-layout {
             display: flex;
             width: min(100vw, calc(100vh * 16 / 9));
@@ -97,81 +87,49 @@
             max-width: none;
             aspect-ratio: 16 / 9;
             position: relative;
-            background: radial-gradient(ellipse at 50% 40%, rgba(14,11,6,0.96) 0%, rgba(0,0,0,0.97) 60%, #000000 100%);
+            background: var(--cs-bg-1);
             border-radius: 0;
-            border: 1px solid rgba(var(--theme-rgb),0.3);
+            border: 1px solid var(--cs-line);
             overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 30px rgba(var(--theme-rgb),0.2);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
             contain: paint;
+        }
+        .main-layout::before {
+            display: none;
         }
 
         .left-panel { 
-            flex: 1.15; 
+            flex: 1.16; 
             display: flex;
             justify-content: center;
             align-items: center;
             background:
-                radial-gradient(ellipse 62% 58% at 50% 47%, rgba(var(--theme-rgb),0.13) 0%, rgba(var(--theme-rgb),0.04) 45%, transparent 74%),
-                radial-gradient(ellipse at 30% 40%, rgba(10,8,5,0.92), #000000 72%);
+                radial-gradient(ellipse 56% 52% at 50% 49%, rgba(var(--theme-rgb), 0.055) 0%, transparent 72%),
+                #11141A;
             padding: 16px;
             position: relative;
             overflow: hidden;
         }
-        /* 背景排名虚影水印（浮在雷达图下方） */
+        /* 背景排名暗纹水印：极克制、无发光 */
         .bg-rank-watermark {
             position: absolute;
-            bottom: 3%;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: "Orbitron", monospace;
-            font-size: 15rem;
-            font-weight: 900;
-            opacity: 0.035;
-            color: var(--theme-color);
+            bottom: 0;
+            left: 4.5%;
+            transform: none;
+            font-family: "Ranking Inter", "Inter", sans-serif;
+            font-size: clamp(8.5rem, 14vw, 14rem);
+            font-weight: 700;
+            line-height: 0.88;
+            opacity: 0.032;
+            color: #FFFFFF;
             pointer-events: none;
             white-space: nowrap;
             z-index: 0;
-            /* 金属质感渐变 */
-            background: linear-gradient(180deg, var(--theme-light) 0%, var(--theme-color) 50%, var(--theme-dark) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            /* 金属浮雕阴影 */
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)) drop-shadow(0 -2px 4px rgba(var(--theme-light-rgb),0.3)) drop-shadow(-2px 0 4px rgba(0,0,0,0.3)) drop-shadow(2px 0 4px rgba(0,0,0,0.3));
-            letter-spacing: 10px;
+            letter-spacing: -0.04em;
         }
-        /* 左面板金色边框装饰（模拟图中数据卡片边框） */
-        /* 点阵底纹：只在雷达图周围浮现，像数据卡的网格底板 */
-        .left-panel::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            background-image: radial-gradient(rgba(255,255,255,0.24) 1px, transparent 1.35px);
-            background-size: 26px 26px;
-            opacity: 0.32;
-            -webkit-mask-image: radial-gradient(ellipse 70% 66% at 50% 47%, #000 0%, rgba(0,0,0,0.6) 50%, transparent 84%);
-            mask-image: radial-gradient(ellipse 70% 66% at 50% 47%, #000 0%, rgba(0,0,0,0.6) 50%, transparent 84%);
-        }
-        /* 左上角┌装饰 */
-        /* 四角 HUD 角标：与视频里数据卡的取景框呼应 */
+        .left-panel::before,
         .left-panel::after {
-            content: '';
-            position: absolute;
-            inset: 10px;
-            pointer-events: none;
-            z-index: 3;
-            opacity: 0.5;
-            background:
-                linear-gradient(var(--theme-color), var(--theme-color)) left top / 34px 2px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) left top / 2px 34px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) right top / 34px 2px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) right top / 2px 34px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) left bottom / 34px 2px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) left bottom / 2px 34px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) right bottom / 34px 2px no-repeat,
-                linear-gradient(var(--theme-color), var(--theme-color)) right bottom / 2px 34px no-repeat;
+            display: none;
         }
 
         #radarCanvas { 
@@ -180,111 +138,136 @@
             height: auto; 
             transform: scale(1);
             transform-origin: 50% 50%;
+            filter: none;
             will-change: transform, opacity;
-            position: relative;
-            z-index: 1;
         }
         #radarCanvas.radar-enter {
-            animation: radarScaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: radarScaleIn 0.3s linear both;
         }
         @keyframes radarScaleIn {
             0% {
+                transform: scale(1);
                 opacity: 0;
-                transform: scale(0.955);
+            }
+            22% {
+                opacity: 0.65;
+            }
+            58% {
+                transform: scale(1);
+                opacity: 1;
             }
             100% {
-                opacity: 1;
                 transform: scale(1);
+                opacity: 1;
             }
         }
 
+        /* ===== 右侧选手档案栏（HLTV Top 20 简洁平面排版） ===== */
         .right-panel {
-            flex: 0.95;
+            flex: 0.94;
             display: grid;
             grid-template-rows: auto 1fr auto auto;
             position: relative;
-            background: linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(10,8,5,0.94) 50%, rgba(0,0,0,0.95) 100%);
-            border-left: 2px solid rgba(var(--theme-rgb),0.35);
-            padding: 16px 22px 12px;
-            gap: 10px;
+            background: #14181F;
+            border-left: 1px solid rgba(255,255,255,0.07);
+            padding: 20px 26px 14px;
+            gap: 14px;
             min-width: 0;
             overflow-x: hidden;
             overflow-y: auto;
         }
-        /* 右上角┐装饰 */
+        .right-panel::before,
         .right-panel::after {
+            display: none;
+        }
+        /* ===== 选手标题与排名 ===== */
+        .hero-header {
+            position: relative;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hero-header::after {
             content: '';
             position: absolute;
-            top: 6px; right: 6px;
-            width: 24px; height: 24px;
-            border-top: 3px solid var(--champagne-gold);
-            border-right: 3px solid var(--champagne-gold);
-            pointer-events: none;
+            left: 0;
+            bottom: -1px;
+            width: 48px;
+            height: 2px;
+            background: var(--theme-color);
         }
-        /* ===== 大标题（模拟图中torzsi大名字） ===== */
         .hero-name {
             font-family: var(--font-sans);
-            font-size: clamp(2.4rem, 4.2vw, 3.8rem);
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            line-height: 1.15;
+            font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            line-height: 1.1;
             display: flex;
-            align-items: baseline;
-            gap: clamp(22px, 2.4vw, 48px);
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(14px, 1.8vw, 26px);
+            padding-right: 46px;
             min-width: 0;
         }
+        body.present-mode .hero-name {
+            padding-right: 0;
+        }
         .hero-artist-name {
-            background: var(--gold-text-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65));
+            color: #F4F6FA;
+            -webkit-text-fill-color: #F4F6FA;
+            background: none;
+            filter: none;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .hero-name .rank-number {
-            font-family: var(--font-sans);
-            font-weight: 500;
-            letter-spacing: 0.04em;
+            font-family: "Ranking Inter", "Inter", sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.03em;
             display: inline-flex;
             align-items: baseline;
             justify-content: center;
-            gap: 4px;
-            background: linear-gradient(135deg, rgba(0,0,0,0.82), rgba(12,10,4,0.78));
-            padding: 8px 24px;
-            border-radius: 40px;
-            border-left: 4px solid var(--champagne-gold);
-            font-size: 1.5rem;
-            min-width: 223px;
-            opacity: 0.95;
+            gap: 3px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.04);
+            padding: 6px 16px 6px 14px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-left: 3px solid var(--theme-color);
+            font-size: 1.15rem;
+            min-width: 146px;
+            opacity: 1;
             -webkit-text-fill-color: initial;
-            color: var(--champagne-gold);
+            color: var(--theme-color);
+            box-shadow: none;
         }
         .hero-name .rank-number .rank-top {
-            font-size: 1.5rem;
-            font-weight: 500;
-            background: var(--gold-text-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #8E99AB;
+            -webkit-text-fill-color: #8E99AB;
+            background: none;
+            filter: none;
         }
         .hero-name .rank-number .rank-hash {
-            font-size: 1.5rem;
-            font-weight: 500;
-            background: var(--gold-text-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin: 0 2px;
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--theme-color);
+            -webkit-text-fill-color: var(--theme-color);
+            background: none;
+            margin: 0 1px 0 3px;
+            filter: none;
         }
         .hero-name .rank-number .rank-digit {
-            font-size: 2.2rem;
-            font-weight: 500;
-            color: #ffffff;
-            -webkit-text-fill-color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.55);
-            min-width: 1.2em;
+            font-family: "Ranking Inter", "Inter", sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            -webkit-text-fill-color: #FFFFFF;
+            text-shadow: none;
+            min-width: 1.15em;
             display: inline-block;
             text-align: center;
         }
@@ -292,98 +275,94 @@
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            padding-bottom: 6px;
+            padding-top: 10px;
+            padding-bottom: 0;
         }
         .honor-tag {
-            background: linear-gradient(135deg, rgba(var(--theme-rgb),0.16), rgba(var(--theme-rgb),0.08));
-            padding: 6px 20px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 400;
+            position: relative;
+            background: rgba(255,255,255,0.04);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
             font-family: var(--font-sans);
             letter-spacing: 0.02em;
-            border: 1px solid rgba(var(--theme-rgb),0.2);
-            color: rgba(var(--theme-rgb),0.85);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #CBD5E1;
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* ===== 照片区域（模拟图中选手大图） ===== */
+        /* ===== 选手展示区（HLTV Top 20 干净色块背板风格） ===== */
         .artist-image-area {
             position: relative;
             flex: 1;
-            min-height: clamp(220px, 42vh, 420px);
-            background: linear-gradient(135deg,
-                rgba(var(--theme-rgb),0.14) 0%,
-                rgba(var(--theme-rgb),0.07) 35%,
-                rgba(0,0,0,0.7) 60%,
-                rgba(var(--theme-rgb),0.03) 100%);
-            border-radius: 16px;
+            min-height: clamp(200px, 38vh, 400px);
+            background:
+                radial-gradient(ellipse 68% 60% at 50% 88%, rgba(var(--theme-rgb), 0.12) 0%, transparent 72%),
+                #181C24;
+            border-radius: 4px;
             overflow: hidden;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
             cursor: grab;
-            border: 2px solid rgba(196,132,252,0.72);
-            box-shadow:
-                0 0 0 1px rgba(168,85,247,0.18),
-                0 0 28px rgba(168,85,247,0.22),
-                0 0 60px rgba(88,28,135,0.16),
-                inset 0 0 72px rgba(59,7,100,0.2),
-                inset 0 0 120px rgba(0,0,0,0.72);
-            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: none;
+            transition: border-color 0.25s ease;
             contain: paint;
         }
         .artist-image-area:hover {
-            transform: scale(1.008);
-            box-shadow:
-                0 0 0 1px rgba(196,132,252,0.28),
-                0 0 34px rgba(168,85,247,0.3),
-                0 0 76px rgba(88,28,135,0.2),
-                inset 0 0 72px rgba(59,7,100,0.2),
-                inset 0 0 120px rgba(0,0,0,0.72);
+            border-color: rgba(var(--theme-rgb), 0.35);
+            box-shadow: none;
         }
         .artist-image-area.has-best-artwork {
-            background-image: linear-gradient(180deg, rgba(12,3,23,0.38), rgba(12,3,23,0.7)), var(--best-background-image);
+            background-image:
+                linear-gradient(180deg, rgba(16,19,26,0.22) 0%, rgba(16,19,26,0.68) 100%),
+                var(--best-background-image);
             background-size: cover;
             background-position: center;
         }
-        /* 红色C形装饰（模拟图中红色背景块） */
+        /* HLTV 标志性的克制队色几何背景色块（干净平面、无扫描线/无强特效） */
         .artist-image-area::before {
             content: '';
             position: absolute;
-            right: -10px; top: -10px;
-            width: 55%; height: 110%;
-            background: linear-gradient(135deg, rgba(var(--theme-rgb),0.2), rgba(var(--theme-rgb),0.07));
-            border-top-right-radius: 13px;
-            border-bottom-right-radius: 13px;
+            top: 0;
+            right: 0;
+            width: 44%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(var(--theme-rgb), 0.14) 0%, rgba(var(--theme-rgb), 0.04) 100%);
+            border-left: 1px solid rgba(var(--theme-rgb), 0.16);
             pointer-events: none;
             z-index: 1;
         }
-        /* 左上角┌装饰 */
+        /* 底部柔和暗过渡，使半身扣图自然落地 */
         .artist-image-area::after {
             content: '';
             position: absolute;
-            top: 6px; left: 6px;
-            width: 26px; height: 26px;
-            border-top: 3px solid var(--theme-color);
-            border-left: 3px solid var(--theme-color);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 28%;
+            background: linear-gradient(180deg, transparent 0%, rgba(18,21,27,0.72) 100%);
             pointer-events: none;
-            z-index: 2;
+            z-index: 3;
         }
         .artist-image-area.drag-over {
-            border: 3px dashed var(--theme-color);
-            background: rgba(var(--theme-rgb),0.1);
+            border: 2px dashed var(--theme-color);
+            background: rgba(var(--theme-rgb), 0.08);
         }
         .artist-img {
-            width: 92%;
-            height: 94%;
-            max-width: 92%;
-            max-height: 94%;
+            width: 94%;
+            height: 96%;
+            max-width: 94%;
+            max-height: 96%;
             object-fit: contain;
             object-position: center bottom;
             opacity: 0;
             position: relative;
             z-index: 2;
             border-radius: 0;
+            filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45));
             will-change: opacity, transform;
             backface-visibility: hidden;
         }
@@ -396,47 +375,50 @@
             object-fit: cover;
             object-position: center;
             transform-origin: 50% 45%;
+            filter: none;
         }
         .artist-img.photo-crop[data-crop-focus="lower"] {
             object-position: 50% 65%;
             transform-origin: 50% 65%;
         }
         /* ===== 右面板元素丝滑过渡动画 ===== */
-        .hero-header { transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-        .achievement-list li { transition: background 0.35s ease, color 0.35s ease, opacity 0.5s ease, transform 0.5s ease; }
-        .honor-tag { transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+        .achievement-list li { transition: background 0.2s ease, color 0.2s ease, opacity 0.5s ease, transform 0.5s ease; }
         .col-achievements { transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 
-        /* ===== 成就列表（紧凑风格，模拟图中1ST/2ND/3RD/MVP区域） ===== */
+        /* ===== 成就列表（HLTV Top 20 底部 1ST / 2ND / 3RD 简洁三栏排版） ===== */
         .achievement-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            background: rgba(0,0,0,0.62);
-            border-radius: 14px;
-            padding: 10px 16px;
-            border-top: 1px solid rgba(var(--theme-rgb),0.2);
+            gap: 0;
+            background: #181C24;
+            border-radius: 4px;
+            padding: 10px 6px;
+            border: 1px solid rgba(255,255,255,0.07);
             min-width: 0;
         }
         .achievement-col {
             text-align: left;
             min-width: 0;
+            padding: 0 12px;
+            position: relative;
+        }
+        .achievement-col:not(:last-child) {
+            border-right: 1px solid rgba(255,255,255,0.07);
         }
         .col-header {
             font-family: var(--font-sans);
-            font-size: clamp(0.68rem, 0.78vw, 0.78rem);
-            font-weight: 400;
-            color: var(--theme-color);
-            border-bottom: 1px solid rgba(var(--theme-rgb),0.3);
+            font-size: clamp(0.68rem, 0.76vw, 0.76rem);
+            font-weight: 600;
+            color: #94A0B2;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
             display: block;
             margin-bottom: 6px;
-            padding-right: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
+            padding: 0 4px 5px 0;
+            letter-spacing: 0.04em;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            line-height: 1.2;
+            line-height: 1.25;
             min-width: 0;
         }
         .achievement-list {
@@ -445,95 +427,100 @@
             margin: 0;
         }
         .achievement-list li {
-            font-size: 0.88rem;
-            font-weight: 300;
+            font-size: 0.83rem;
+            font-weight: 400;
             font-family: var(--font-sans);
-            line-height: 1.6;
-            margin-bottom: 3px;
-            color: rgba(245,245,245,0.95);
-            opacity: 0.84;
+            line-height: 1.5;
+            margin-bottom: 2px;
+            color: #DCE3EE;
+            opacity: 0.94;
             display: flex;
             align-items: baseline;
-            gap: 4px;
+            gap: 6px;
             cursor: pointer;
-            transition: all 0.4s ease;
-            padding: 2px 4px;
-            border-radius: 6px;
+            padding: 2px 5px;
+            border-radius: 3px;
         }
         .achievement-list li:hover {
-            background: rgba(var(--theme-rgb),0.15);
-            text-shadow: 0 0 2px var(--theme-color);
+            background: rgba(255,255,255,0.06);
+            color: #FFFFFF;
         }
         .achievement-list li strong {
             color: var(--theme-color);
-            font-weight: 500;
+            font-weight: 600;
+            font-size: 0.7em;
+            opacity: 0.85;
+            flex-shrink: 0;
         }
         .editable-input {
-            background: rgba(0,0,0,0.8);
+            background: #101318;
             border: 1px solid var(--theme-color);
-            color: var(--theme-color);
+            color: #FFFFFF;
             font-family: inherit;
-            font-weight: 300;
-            font-size: 0.85rem;
-            padding: 4px 8px;
-            border-radius: 8px;
+            font-weight: 400;
+            font-size: 0.82rem;
+            padding: 3px 7px;
+            border-radius: 3px;
             width: 100%;
             outline: none;
         }
         .edit-hint {
-            font-size: 0.65rem;
-            color: rgba(var(--theme-rgb),0.7);
-            font-family: monospace;
+            font-size: 0.7rem;
+            color: #CBD5E1;
+            font-family: var(--font-sans);
             position: fixed;
-            bottom: 12px;
+            bottom: 16px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0,0,0,0.75);
-            padding: 4px 12px;
-            border-radius: 20px;
+            background: rgba(20,24,31,0.94);
+            border: 1px solid rgba(255,255,255,0.14);
+            padding: 5px 14px;
+            border-radius: 4px;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.8s;
+            transition: opacity 0.5s;
             z-index: 9999;
             white-space: nowrap;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.45);
         }
         .edit-hint.visible {
             opacity: 1;
         }
         .edit-hint kbd {
-            background: rgba(var(--theme-rgb),0.15);
-            border: 1px solid rgba(var(--theme-rgb),0.4);
-            border-radius: 4px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 3px;
             padding: 1px 5px;
-            font-size: 0.65rem;
-            color: rgba(var(--theme-rgb),0.8);
+            font-size: 0.66rem;
+            color: #F4F6FA;
         }
         .score-editor {
-            background: rgba(0,0,0,0.7);
-            border: 1px solid rgba(var(--theme-rgb),0.3);
-            border-radius: 16px;
-            padding: 12px 16px;
-            margin-top: 4px;
+            background: #181C24;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin-top: 2px;
         }
         .score-editor-title {
-            font-size: 0.7rem;
-            color: rgba(var(--theme-rgb),0.6);
-            margin-bottom: 10px;
-            font-family: monospace;
+            font-size: 0.72rem;
+            color: var(--cs-text-secondary);
+            margin-bottom: 8px;
+            font-family: var(--font-sans);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .reset-btn {
             cursor: pointer;
-            color: rgba(255,100,100,0.7);
+            color: #FCA5A5;
             font-size: 0.7rem;
             padding: 2px 8px;
-            border: 1px solid rgba(255,100,100,0.3);
-            border-radius: 8px;
-            transition: all 0.4s;
+            border: 1px solid rgba(248,113,113,0.32);
+            border-radius: 3px;
+            background: rgba(248,113,113,0.08);
+            transition: all 0.2s;
         }
-        .reset-btn:hover { color: #ff6b6b; border-color: #ff6b6b; background: rgba(255,100,100,0.1); }
+        .reset-btn:hover { color: #FFFFFF; border-color: #EF4444; background: rgba(239,68,68,0.22); }
         .score-editor-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -543,79 +530,80 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3px;
+            gap: 4px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 5px 6px;
+            border-radius: 3px;
         }
         .score-cell-label {
-            font-size: 0.58rem;
-            color: rgba(var(--theme-rgb),0.55);
+            font-size: 0.66rem;
+            color: #A6B2C4;
             text-align: center;
-            font-family: monospace;
+            font-family: var(--font-sans);
+            font-weight: 500;
         }
         .score-cell-input {
             width: 72px;
             text-align: center;
-            background: rgba(var(--theme-rgb),0.08);
-            border: 1px solid rgba(var(--theme-rgb),0.35);
-            border-radius: 8px;
-            color: var(--theme-color);
-            font-size: 1rem;
-            font-weight: 500;
-            font-family: var(--font-sans);
-            padding: 4px 6px;
+            background: #101318;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 3px;
+            color: #FFFFFF;
+            font-size: 0.96rem;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            padding: 3px 6px;
             outline: none;
-            transition: border-color 0.4s, background 0.4s;
+            transition: border-color 0.2s, background 0.2s;
         }
         .score-cell-input:focus {
             border-color: var(--theme-color);
-            background: rgba(var(--theme-rgb),0.18);
+            background: rgba(var(--theme-rgb), 0.10);
         }
         .best-badge {
             display: none;
-            background: linear-gradient(135deg, var(--theme-color), var(--theme-dark));
-            color: #000;
+            background: rgba(var(--theme-rgb), 0.22);
+            border: 1px solid rgba(var(--theme-rgb), 0.6);
+            color: var(--theme-pale);
+            font-family: "Ranking Inter", "Inter", sans-serif;
             font-size: 9px;
-            padding: 2px 6px;
-            border-radius: 8px;
-            margin-left: 8px;
-            font-weight: bold;
+            padding: 1px 5px;
+            border-radius: 2px;
+            margin-left: 5px;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.06em;
             vertical-align: middle;
         }
         .best-badge.show {
             display: inline-block;
-            animation: bestPulse 1.5s ease-in-out infinite;
         }
-        @keyframes bestPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.8; transform: scale(1.05); }
-        }
-        /* ===== 雷达图上就地改分的输入框：样式贴合斜体分数标签 ===== */
+        /* ===== 雷达图上就地改分的输入框 ===== */
         .radar-score-input {
             position: absolute;
             z-index: 30;
             transform: translate(-50%, -50%);
-            background: rgba(0,0,0,0.78);
-            border: 1.5px dashed rgba(var(--theme-rgb),0.8);
-            border-radius: 10px;
-            color: var(--theme-color);
+            background: rgba(18,21,27,0.95);
+            border: 1.5px solid var(--theme-color);
+            border-radius: 4px;
+            color: #FFFFFF;
             font-family: "Ranking Inter", Inter, "Noto Sans SC", sans-serif;
             font-style: normal;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
             text-align: center;
-            padding: 3px 12px;
+            padding: 3px 10px;
             outline: none;
             line-height: 1.25;
-            box-shadow: 0 0 20px rgba(var(--theme-rgb),0.4), inset 0 0 8px rgba(var(--theme-rgb),0.12);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.45);
             -moz-appearance: textfield;
             appearance: textfield;
         }
-        /* 改维度名时的输入框：沿用维度名的字体（非斜体数字体），边框改实线以示区分 */
         .radar-score-input.radar-name-input {
             font-family: Inter, "Noto Sans SC", sans-serif;
             font-style: normal;
-            font-weight: 600;
+            font-weight: 500;
             border-style: solid;
         }
         .radar-score-input::-webkit-outer-spin-button,
@@ -625,8 +613,8 @@
         }
         .radar-score-input:focus {
             border-style: solid;
-            border-color: var(--theme-color);
-            box-shadow: 0 0 26px rgba(var(--theme-rgb),0.55), inset 0 0 10px rgba(var(--theme-rgb),0.18);
+            border-color: var(--theme-light);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.55);
         }
 
         /* ===== 隐藏式照片加载器 ===== */
@@ -637,23 +625,22 @@
             z-index: 500;
             width: 32px;
             height: 32px;
-            border-radius: 50%;
-            background: rgba(var(--theme-rgb),0.08);
-            border: 1px solid rgba(var(--theme-rgb),0.15);
-            color: rgba(var(--theme-rgb),0.35);
+            border-radius: 4px;
+            background: rgba(20,24,31,0.88);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: #94A0B2;
             font-size: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.6s;
-            opacity: 0.4;
+            transition: all 0.25s;
+            opacity: 0.6;
         }
         .photo-loader-toggle:hover {
             opacity: 1;
-            background: rgba(var(--theme-rgb),0.18);
-            border-color: rgba(var(--theme-rgb),0.5);
-            color: var(--theme-color);
+            border-color: var(--theme-color);
+            color: #FFFFFF;
         }
         .local-photo-bar {
             display: none;
@@ -664,9 +651,9 @@
             align-items: center;
             gap: 10px;
             padding: 8px 14px;
-            background: rgba(0,0,0,0.92);
-            border-radius: 16px;
-            border: 1px solid rgba(var(--theme-rgb),0.2);
+            background: #171B23;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.14);
             animation: fadeSlideUp 0.25s ease;
         }
         .local-photo-bar.show {
@@ -678,26 +665,26 @@
         }
         .local-photo-bar label {
             font-size: 0.78rem;
-            color: var(--theme-color);
+            color: #F2F4F8;
             cursor: pointer;
-            padding: 5px 14px;
-            border-radius: 20px;
-            background: rgba(var(--theme-rgb),0.1);
-            border: 1px solid rgba(var(--theme-rgb),0.3);
-            transition: all 0.4s;
+            padding: 5px 12px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            transition: all 0.2s;
             white-space: nowrap;
             user-select: none;
         }
         .local-photo-bar label:hover {
-            background: rgba(var(--theme-rgb),0.25);
+            background: rgba(var(--theme-rgb), 0.2);
             border-color: var(--theme-color);
         }
         .local-photo-bar input[type="file"] {
             display: none;
         }
         .local-photo-bar .match-info {
-            font-size: 0.7rem;
-            color: rgba(var(--theme-rgb),0.55);
+            font-size: 0.72rem;
+            color: #94A0B2;
             flex: 1;
             min-width: 0;
             max-width: 300px;
@@ -711,35 +698,38 @@
         }
         .local-photo-bar .clear-btn {
             font-size: 0.72rem;
-            color: #ff6b6b;
+            color: #FCA5A5;
             cursor: pointer;
             padding: 4px 10px;
-            border-radius: 12px;
-            background: rgba(255,107,107,0.08);
-            border: 1px solid rgba(255,107,107,0.2);
-            transition: all 0.4s;
+            border-radius: 4px;
+            background: rgba(248,113,113,0.10);
+            border: 1px solid rgba(248,113,113,0.3);
+            transition: all 0.2s;
             white-space: nowrap;
         }
         .local-photo-bar .clear-btn:hover {
-            background: rgba(255,107,107,0.2);
-            border-color: #ff6b6b;
+            background: rgba(239,68,68,0.24);
+            border-color: #EF4444;
+            color: #FFFFFF;
         }
 
+        /* ===== 简洁底部进度条 ===== */
         .progress-bar-container {
             position: relative;
             width: 100%;
-            height: 3px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 3px;
-            margin-top: 8px;
+            height: 2px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 1px;
+            margin-top: 2px;
+            overflow: hidden;
         }
         .progress-bar {
             height: 100%;
             background: var(--theme-color);
-            box-shadow: 0 0 12px var(--theme-color);
+            box-shadow: none;
             width: 0%;
             transition: width linear;
-            border-radius: 3px;
+            border-radius: 1px;
         }
 
         .global-timeline-container {
@@ -749,97 +739,106 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 10px;
-            background: rgba(0,0,0,0.8);
+            height: 7px;
+            background: rgba(13,15,19,0.92);
             z-index: 100;
             cursor: pointer;
-            border-top: 1px solid rgba(var(--theme-rgb),0.3);
+            border-top: 1px solid rgba(255,255,255,0.08);
         }
         .global-timeline-bar {
             height: 100%;
-            background: linear-gradient(90deg, var(--theme-color), var(--theme-pale));
+            background: var(--theme-color);
             width: 0%;
             transition: width 0.05s linear;
         }
         .timeline-tooltip {
             position: absolute;
-            bottom: 20px;
-            background: #000c;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.7rem;
+            bottom: 16px;
+            background: #171B23;
+            padding: 5px 11px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
             pointer-events: none;
             display: none;
             z-index: 101;
             white-space: nowrap;
-            color: var(--theme-color);
-            border: 1px solid var(--theme-color);
+            color: #F2F4F8;
+            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.5);
         }
         .session-timer {
             position: fixed;
-            bottom: 20px;
-            right: 72px;
-            font-family: monospace;
-            font-size: 0.8rem;
-            color: rgba(var(--theme-rgb),0.5);
-            line-height: 32px;
+            bottom: 14px;
+            left: 18px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: rgba(180,192,210,0.62);
+            background: rgba(18,21,27,0.72);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 3px;
+            padding: 3px 9px;
+            line-height: 1.4;
             z-index: 10;
+            pointer-events: none;
         }
 
+        /* ===== 开屏封面（简洁暗色数据图风格） ===== */
         #startOverlay {
             position: fixed;
             top: 0; left: 0;
             width: 100vw; height: 100vh;
-            background: #000000ee;
-            backdrop-filter: blur(12px);
+            background: #0E1014;
             z-index: 2000;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: opacity 1.2s ease;
-            font-family: "Orbitron", monospace;
+            transition: opacity 0.8s ease;
+            font-family: var(--font-sans);
+            overflow: hidden;
         }
         #startOverlay.hide {
             opacity: 0;
             pointer-events: none;
         }
-        #startOverlay {
-            background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.96), rgba(248,247,244,0.94) 52%, rgba(235,233,229,0.96));
-            backdrop-filter: blur(18px);
-            font-family: "Inter", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-            overflow: hidden;
-        }
         #startOverlay .content {
             position: relative;
-            width: min(860px, calc(100vw - 64px));
-            min-height: min(620px, calc(100vh - 96px));
+            width: min(840px, calc(100vw - 64px));
+            min-height: min(520px, calc(100vh - 96px));
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 64px 0 30px;
+            padding: 56px 36px 34px;
             text-align: center;
-            animation: coverReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+            background: #14181F;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-top: 2px solid var(--theme-color);
+            border-radius: 4px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+            animation: coverReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        #startOverlay .content::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 92px; background: linear-gradient(#c9a449, transparent); opacity: 0.7; }
-        #startOverlay .eyebrow { margin: 0 auto; color: rgba(26,27,29,0.52); font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; }
-        #startOverlay h1 { margin: 0; color: #17181a; font-size: clamp(2.4rem, 5vw, 5.4rem); font-weight: 500; letter-spacing: 0.12em; line-height: 1.18; text-shadow: 0 10px 34px rgba(40,42,46,0.09); }
-        #startOverlay .subtitle { margin-top: 18px; color: rgba(26,27,29,0.54); font-size: 14px; letter-spacing: 0.18em; }
-        #startOverlay .start-prompt { margin: 0; color: #8a6a24; font-size: 12px; letter-spacing: 0.22em; }
-        #startOverlay .model-strip { display: flex; align-items: center; justify-content: center; gap: 14px; color: rgba(26,27,29,0.58); font-size: 11px; letter-spacing: 0.04em; }
+        #startOverlay .content::before { display: none; }
+        #startOverlay .eyebrow { margin: 0 auto; color: #94A0B2; font-family: "Ranking Inter", "Inter", sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
+        #startOverlay h1 { margin: 0; color: #F4F6FA; font-size: clamp(2.2rem, 4.6vw, 4.4rem); font-weight: 700; letter-spacing: 0.04em; line-height: 1.15; }
+        #startOverlay .subtitle { margin-top: 14px; color: #94A0B2; font-size: 14px; letter-spacing: 0.14em; }
+        #startOverlay .start-prompt { margin: 0 auto; padding: 9px 24px; color: #0E1014; background: var(--theme-color); border-radius: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; }
+        #startOverlay .model-strip { display: flex; align-items: center; justify-content: center; gap: 14px; color: rgba(203,213,225,0.58); font-size: 11px; letter-spacing: 0.04em; }
         #startOverlay .model-logo { width: 22px; height: 22px; object-fit: contain; opacity: 0.72; filter: grayscale(1) contrast(0.9); }
-        #startOverlay .model-logo-fallback { display: none; width: 22px; height: 22px; place-items: center; border: 1px solid rgba(27,29,32,0.22); border-radius: 50%; color: #25272b; font-size: 7px; font-weight: 600; letter-spacing: -0.04em; }
-        #startOverlay .model-name { color: rgba(26,27,29,0.78); }
-        #startOverlay .model-separator { color: rgba(94,96,101,0.42); }
-        #startOverlay .disclaimer { margin: 14px 0 0; color: rgba(26,27,29,0.42); font-size: 11px; letter-spacing: 0.08em; }
-        @keyframes coverReveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        #startOverlay .model-logo-fallback { display: none; width: 22px; height: 22px; place-items: center; border: 1px solid rgba(255,255,255,0.2); border-radius: 3px; color: #E2E8F0; font-size: 7px; font-weight: 600; }
+        #startOverlay .model-name { color: rgba(203,213,225,0.78); }
+        #startOverlay .model-separator { color: rgba(255,255,255,0.28); }
+        #startOverlay .disclaimer { margin: 14px 0 0; color: rgba(148,160,178,0.62); font-size: 11px; letter-spacing: 0.06em; }
+        @keyframes coverReveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
         .fade-out {
             opacity: 0;
             transform: scale(0.96);
             transition: 0.4s;
         }
 
-        /* ===== 极简转场层 - 电竞奢华感 ===== */
+        /* ===== 极简切屏转场层（克制干净，无霓虹光晕） ===== */
         .minimal-transition-overlay {
             position: absolute;
             top: 0; left: 0;
@@ -848,7 +847,7 @@
             z-index: 100;
             display: none;
             opacity: 0;
-            transition: opacity 0.5s ease;
+            transition: opacity 0.4s ease;
             pointer-events: none;
         }
         .minimal-transition-overlay.active {
@@ -861,42 +860,31 @@
             top: 0; left: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.96) 100%);
-            backdrop-filter: blur(30px);
+            background: rgba(15,18,24,0.95);
+            backdrop-filter: blur(16px);
         }
         .transition-rank-number {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-family: "Orbitron", monospace;
-            font-size: 24rem;
-            font-weight: 900;
+            font-family: "Ranking Inter", "Inter", sans-serif;
+            font-size: clamp(11rem, 21vw, 22rem);
+            font-weight: 700;
             opacity: 0;
-            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            /* 金属渐变效果 - 提高亮度和对比度 */
-            background: linear-gradient(180deg, var(--theme-pale) 0%, var(--theme-light) 20%, var(--theme-color) 45%, var(--theme-dark) 70%, var(--theme-dark) 100%);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            background: linear-gradient(180deg, #FFFFFF 0%, var(--theme-pale) 45%, var(--theme-color) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            /* 多重立体阴影 - 增强发光和可见度 */
-            text-shadow: 
-                0 1px 0 rgba(255,255,255,0.4),
-                0 -1px 0 rgba(0,0,0,0.9),
-                0 3px 15px rgba(0,0,0,0.7),
-                0 0 60px rgba(var(--theme-rgb),0.6),
-                0 0 120px rgba(var(--theme-rgb),0.4),
-                0 0 200px rgba(255,200,100,0.3);
-            /* 脉冲动画：只做合成层 scale，不再逐帧重算 filter / 文字光栅 */
+            text-shadow: none;
             animation: rankNumberPulse 3.4s ease-in-out infinite;
             will-change: transform, opacity;
             backface-visibility: hidden;
-            /* 增加文字描边增强可见度 */
-            -webkit-text-stroke: 2px rgba(var(--theme-dark-rgb),0.3);
         }
         @keyframes rankNumberPulse {
             0%, 100% { transform: translate(-50%, -50%) scale(1); }
-            50% { transform: translate(-50%, -50%) scale(1.02); }
+            50% { transform: translate(-50%, -50%) scale(1.015); }
         }
         .transition-sweep-light {
             position: absolute;
@@ -906,26 +894,25 @@
             height: 100%;
             background: linear-gradient(90deg, 
                 transparent 0%,
-                rgba(var(--theme-rgb),0) 10%,
-                rgba(255,230,150,0.12) 40%,
-                rgba(255,220,100,0.25) 50%,
-                rgba(var(--theme-rgb),0.12) 60%,
-                rgba(var(--theme-rgb),0) 90%,
+                rgba(var(--theme-rgb), 0) 32%,
+                rgba(var(--theme-rgb), 0.08) 46%,
+                rgba(255,255,255,0.10) 50%,
+                rgba(var(--theme-rgb), 0.08) 54%,
+                rgba(var(--theme-rgb), 0) 68%,
                 transparent 100%);
-            transform: skewX(-15deg);
+            transform: skewX(-16deg);
             opacity: 0;
             will-change: transform, opacity;
         }
-        /* 扫光改为 transform 位移：不触发布局，纯合成层动画 */
         .transition-sweep-light.active {
             opacity: 1;
-            animation: sweepLight 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: sweepLight 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         @keyframes sweepLight {
-            0% { transform: translateX(0) skewX(-15deg); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateX(300%) skewX(-15deg); opacity: 0; }
+            0% { transform: translateX(0) skewX(-16deg); opacity: 0; }
+            12% { opacity: 1; }
+            88% { opacity: 1; }
+            100% { transform: translateX(300%) skewX(-16deg); opacity: 0; }
         }
 
         /* 右面板滑入效果 */
@@ -958,7 +945,7 @@
             }
         }
 
-        /* ===== BEST 特殊转场画面 ===== */
+        /* ===== BEST 特殊转场画面（简洁杂志级选手高光页） ===== */
         .best-transition-overlay {
             position: fixed;
             top: 0; left: 0;
@@ -971,166 +958,102 @@
             display: block;
         }
 
-        /* 深邃哑光纯黑背景 */
         .best-bg {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: #000000;
-            background-image: linear-gradient(180deg, rgba(9,2,17,0.42), rgba(9,2,17,0.78)), var(--best-background-image, none);
-            background-size: cover;
+            background: #0F1218;
+            background-image:
+                radial-gradient(ellipse 64% 58% at 50% 50%, rgba(var(--theme-rgb), 0.12) 0%, rgba(15,18,24,0.96) 72%),
+                linear-gradient(180deg, rgba(15,18,24,0.42), rgba(15,18,24,0.84)),
+                var(--best-background-image, none);
+            background-size: auto, cover, cover;
             background-position: center;
         }
 
-        /* 四角流动感液态鎏金金属元素 */
+        /* 极柔和四角氛围光晕（去掉生硬的电竞三角块和激光线） */
         .best-corner-gold {
             position: absolute;
-            width: 320px; height: 320px;
+            width: 260px; height: 260px;
             opacity: 0;
-            transition: opacity 1s ease;
+            transition: opacity 0.9s ease;
             pointer-events: none;
-            will-change: transform, opacity;
-            backface-visibility: hidden;
+            will-change: opacity;
         }
         .best-transition-overlay.active .best-corner-gold {
-            opacity: 1;
+            opacity: 0.45;
         }
-        /* 左上角 */
         .best-corner-gold.top-left {
-            top: -60px; left: -60px;
-            background: radial-gradient(ellipse at 30% 30%, 
-                rgba(var(--theme-rgb),0.35) 0%, 
-                rgba(var(--theme-dark-rgb),0.18) 30%, 
-                rgba(139,105,20,0.08) 50%, 
-                transparent 70%);
-            border-radius: 0 0 60% 0;
-            animation: goldFlowTL 4s ease-in-out infinite;
+            top: -40px; left: -40px;
+            background: radial-gradient(circle at 20% 20%, rgba(var(--theme-rgb), 0.22), transparent 68%);
         }
-        /* 右上角 */
         .best-corner-gold.top-right {
-            top: -60px; right: -60px;
-            background: radial-gradient(ellipse at 70% 30%, 
-                rgba(var(--theme-rgb),0.35) 0%, 
-                rgba(var(--theme-dark-rgb),0.18) 30%, 
-                rgba(139,105,20,0.08) 50%, 
-                transparent 70%);
-            border-radius: 0 0 0 60%;
-            animation: goldFlowTR 4.5s ease-in-out infinite 0.5s;
+            top: -40px; right: -40px;
+            background: radial-gradient(circle at 80% 20%, rgba(var(--theme-rgb), 0.18), transparent 68%);
         }
-        /* 左下角 */
         .best-corner-gold.bottom-left {
-            bottom: -60px; left: -60px;
-            background: radial-gradient(ellipse at 30% 70%, 
-                rgba(var(--theme-rgb),0.35) 0%, 
-                rgba(var(--theme-dark-rgb),0.18) 30%, 
-                rgba(139,105,20,0.08) 50%, 
-                transparent 70%);
-            border-radius: 0 60% 0 0;
-            animation: goldFlowBL 5s ease-in-out infinite 1s;
+            bottom: -40px; left: -40px;
+            background: radial-gradient(circle at 20% 80%, rgba(var(--theme-rgb), 0.18), transparent 68%);
         }
-        /* 右下角 */
         .best-corner-gold.bottom-right {
-            bottom: -60px; right: -60px;
-            background: radial-gradient(ellipse at 70% 70%, 
-                rgba(var(--theme-rgb),0.35) 0%, 
-                rgba(var(--theme-dark-rgb),0.18) 30%, 
-                rgba(139,105,20,0.08) 50%, 
-                transparent 70%);
-            border-radius: 60% 0 0 0;
-            animation: goldFlowBR 3.8s ease-in-out infinite 0.3s;
+            bottom: -40px; right: -40px;
+            background: radial-gradient(circle at 80% 80%, rgba(var(--theme-rgb), 0.22), transparent 68%);
         }
 
-        @keyframes goldFlowTL {
-            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
-            33% { transform: scale(1.15) rotate(3deg); opacity: 1; }
-            66% { transform: scale(1.05) rotate(-2deg); opacity: 0.85; }
-        }
-        @keyframes goldFlowTR {
-            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
-            33% { transform: scale(1.1) rotate(-3deg); opacity: 1; }
-            66% { transform: scale(1.2) rotate(2deg); opacity: 0.9; }
-        }
-        @keyframes goldFlowBL {
-            0%, 100% { transform: scale(1.05) rotate(0deg); opacity: 0.88; }
-            33% { transform: scale(1.2) rotate(2deg); opacity: 1; }
-            66% { transform: scale(1.1) rotate(-3deg); opacity: 0.82; }
-        }
-        @keyframes goldFlowBR {
-            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
-            33% { transform: scale(1.12) rotate(-2deg); opacity: 1; }
-            66% { transform: scale(1.18) rotate(3deg); opacity: 0.88; }
-        }
-
-        /* 鎏金流动光带（贯穿画面） */
         .best-gold-streak {
             position: absolute;
-            height: 2px;
-            background: linear-gradient(90deg, 
-                transparent 0%, 
-                rgba(var(--theme-rgb),0) 10%,
-                rgba(255,230,150,0.5) 40%,
-                rgba(var(--theme-rgb),0.8) 50%,
-                rgba(255,230,150,0.5) 60%,
-                rgba(var(--theme-rgb),0) 90%,
-                transparent 100%);
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(var(--theme-rgb), 0.35) 50%, transparent 100%);
             opacity: 0;
             pointer-events: none;
         }
         .best-gold-streak.streak-1 {
-            top: 25%; left: 0; width: 100%;
-            animation: streakMove1 3s ease-in-out infinite;
+            top: 22%; left: 0; width: 100%;
+            animation: streakMove1 3.4s ease-in-out infinite;
         }
         .best-gold-streak.streak-2 {
-            top: 75%; left: 0; width: 100%;
-            animation: streakMove2 3.5s ease-in-out infinite 0.8s;
+            top: 78%; left: 0; width: 100%;
+            animation: streakMove2 3.8s ease-in-out infinite 0.8s;
         }
         @keyframes streakMove1 {
-            0% { opacity: 0; transform: translateX(-30%); }
-            20% { opacity: 0.6; }
-            50% { opacity: 1; transform: translateX(0%); }
-            80% { opacity: 0.6; }
-            100% { opacity: 0; transform: translateX(30%); }
+            0% { opacity: 0; transform: translateX(-20%); }
+            50% { opacity: 0.55; transform: translateX(0%); }
+            100% { opacity: 0; transform: translateX(20%); }
         }
         @keyframes streakMove2 {
             0% { opacity: 0; transform: translateX(20%); }
-            20% { opacity: 0.5; }
-            50% { opacity: 0.8; transform: translateX(-10%); }
-            80% { opacity: 0.5; }
-            100% { opacity: 0; transform: translateX(-30%); }
+            50% { opacity: 0.5; transform: translateX(-10%); }
+            100% { opacity: 0; transform: translateX(-25%); }
         }
 
-        /* 中心扁椭圆形金色细边框照片容器 */
+        /* 中心选手展示框 */
         .best-photo-circle {
             position: absolute;
             top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(0.3);
-            width: min(70vw, 980px); height: 84vh;
-            border-radius: 8px;
-            border: 3px solid rgba(var(--theme-rgb),0.8);
+            transform: translate(-50%, -50%) scale(0.35);
+            width: min(70vw, 980px); height: 82vh;
+            border-radius: 6px;
+            border: 1.5px solid rgba(var(--theme-rgb), 0.58);
             overflow: hidden;
             opacity: 0;
             transition: none;
-            box-shadow: 
-                0 0 40px rgba(var(--theme-rgb),0.3),
-                0 0 80px rgba(var(--theme-rgb),0.15),
-                inset 0 0 30px rgba(0,0,0,0.5);
-            background: rgba(10,10,5,0.9);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+            background: #14181F;
             z-index: 10;
         }
         .best-photo-circle.animate-in {
-            animation: bestPhotoScaleIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: bestPhotoScaleIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .best-photo-circle.animate-out {
-            animation: bestPhotoScaleOut 0.6s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+            animation: bestPhotoScaleOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
         }
         @keyframes bestPhotoScaleIn {
-            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-            40% { opacity: 1; }
+            0% { transform: translate(-50%, -50%) scale(0.88); opacity: 0; }
             100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
         }
         @keyframes bestPhotoScaleOut {
             0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1.06); opacity: 0; }
         }
         .best-photo-circle img {
             width: 100%; height: 100%;
@@ -1141,199 +1064,187 @@
         .best-photo-circle .no-photo-placeholder {
             width: 100%; height: 100%;
             display: flex; align-items: center; justify-content: center;
-            color: rgba(var(--theme-rgb),0.4);
+            color: rgba(255,255,255,0.28);
             font-size: 3rem;
             cursor: pointer;
-            transition: color 0.3s;
+            transition: color 0.25s;
         }
         .best-photo-circle img.photo-crop {
             object-fit: cover;
             object-position: 50% 45%;
-            transform: scale(1.08);
+            transform: scale(1.06);
             transform-origin: 50% 45%;
         }
         .best-photo-circle .no-photo-placeholder:hover {
-            color: rgba(var(--theme-rgb),0.7);
+            color: var(--theme-light);
         }
 
-        /* 圆形照片框的金色外发光环 */
         .best-photo-ring {
             position: absolute;
             top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(0.3);
-            width: calc(min(70vw, 980px) + 24px); height: calc(84vh + 24px);
-            border-radius: 12px;
-            border: 1px solid rgba(var(--theme-rgb),0.25);
+            transform: translate(-50%, -50%) scale(0.88);
+            width: calc(min(70vw, 980px) + 18px); height: calc(82vh + 18px);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
             opacity: 0;
             z-index: 9;
             pointer-events: none;
         }
         .best-photo-ring.animate-in {
-            animation: bestRingScaleIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: bestRingScaleIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .best-photo-ring.animate-out {
-            animation: bestRingScaleOut 0.6s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+            animation: bestRingScaleOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
         }
         @keyframes bestRingScaleIn {
-            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-            50% { opacity: 1; }
+            0% { transform: translate(-50%, -50%) scale(0.88); opacity: 0; }
             100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
         }
         @keyframes bestRingScaleOut {
             0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
-            100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1.06); opacity: 0; }
         }
 
-        /* 左上角超大号加粗白色排名数字 */
+        /* 左上角大号排名 */
         .best-rank-number {
             position: absolute;
-            top: 8%; left: 6%;
-            font-family: "Orbitron", monospace;
-            font-size: 8rem;
-            font-weight: 900;
-            color: #ffffff;
+            top: 7%; left: 5%;
+            font-family: "Ranking Inter", "Inter", sans-serif;
+            font-size: clamp(4.5rem, 7.6vw, 7.5rem);
+            font-weight: 700;
+            color: #FFFFFF;
             opacity: 0;
             z-index: 20;
-            text-shadow: 
-                0 2px 4px rgba(0,0,0,0.8),
-                0 0 40px rgba(var(--theme-rgb),0.4),
-                0 0 80px rgba(var(--theme-rgb),0.2);
-            letter-spacing: 4px;
+            text-shadow: 0 4px 18px rgba(0,0,0,0.55);
+            letter-spacing: -0.02em;
+            border-left: 4px solid var(--theme-color);
+            padding-left: 16px;
+            line-height: 1;
         }
         .best-rank-number.animate-in {
-            animation: bestRankSlideIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+            animation: bestRankSlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
         }
         .best-rank-number.animate-out {
-            animation: bestRankSlideOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+            animation: bestRankSlideOut 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
         }
         @keyframes bestRankSlideIn {
-            0% { transform: translateX(-80px); opacity: 0; }
+            0% { transform: translateX(-48px); opacity: 0; }
             100% { transform: translateX(0); opacity: 1; }
         }
         @keyframes bestRankSlideOut {
             0% { transform: translateX(0); opacity: 1; }
-            100% { transform: translateX(-80px); opacity: 0; }
+            100% { transform: translateX(-48px); opacity: 0; }
         }
 
-        /* 左下角歌手全名（白色加粗无衬线） */
+        /* 左下角选手名 */
         .best-full-name {
             position: absolute;
-            bottom: 10%; left: 6%;
-            font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-            font-size: 3rem;
+            bottom: 9%; left: 5%;
+            font-family: var(--font-sans);
+            font-size: clamp(1.9rem, 3vw, 2.8rem);
             font-weight: 700;
-            color: #ffffff;
+            color: #FFFFFF;
             opacity: 0;
             z-index: 20;
-            letter-spacing: 6px;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            letter-spacing: 0.04em;
+            background: rgba(18,21,27,0.85);
+            border: 1px solid rgba(255,255,255,0.10);
+            border-left: 3px solid var(--theme-color);
+            border-radius: 4px;
+            padding: 8px 20px;
         }
         .best-full-name.animate-in {
-            animation: bestNameSlideIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+            animation: bestNameSlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
         }
         .best-full-name.animate-out {
-            animation: bestNameSlideOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+            animation: bestNameSlideOut 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
         }
         @keyframes bestNameSlideIn {
-            0% { transform: translateX(-60px); opacity: 0; }
+            0% { transform: translateX(-40px); opacity: 0; }
             100% { transform: translateX(0); opacity: 1; }
         }
         @keyframes bestNameSlideOut {
             0% { transform: translateX(0); opacity: 1; }
-            100% { transform: translateX(-60px); opacity: 0; }
+            100% { transform: translateX(-40px); opacity: 0; }
         }
 
-        /* 右下角超大号加粗金色艺名 */
+        /* 右下角大号 ID */
         .best-stage-name {
             position: absolute;
-            bottom: 8%; right: 6%;
-            font-family: "Orbitron", monospace;
-            font-size: 5.5rem;
-            font-weight: 900;
+            bottom: 7%; right: 5%;
+            font-family: "Ranking Inter", "Inter", sans-serif;
+            font-size: clamp(2.8rem, 5vw, 5rem);
+            font-weight: 700;
             opacity: 0;
             z-index: 20;
-            letter-spacing: 6px;
-            /* 金属渐变 */
-            background: linear-gradient(180deg, var(--theme-pale) 0%, var(--theme-color) 35%, var(--theme-light) 55%, var(--theme-dark) 80%, var(--theme-dark) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8))
-                    drop-shadow(0 0 30px rgba(var(--theme-rgb),0.5))
-                    drop-shadow(0 0 60px rgba(var(--theme-rgb),0.25));
+            letter-spacing: 0.04em;
+            color: var(--theme-light);
+            text-shadow: 0 4px 18px rgba(0,0,0,0.65);
         }
         .best-stage-name.animate-in {
-            animation: bestStageSlideIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+            animation: bestStageSlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s forwards;
         }
         .best-stage-name.animate-out {
-            animation: bestStageSlideOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+            animation: bestStageSlideOut 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
         }
         @keyframes bestStageSlideIn {
-            0% { transform: translateX(80px); opacity: 0; }
+            0% { transform: translateX(48px); opacity: 0; }
             100% { transform: translateX(0); opacity: 1; }
         }
         @keyframes bestStageSlideOut {
             0% { transform: translateX(0); opacity: 1; }
-            100% { transform: translateX(80px); opacity: 0; }
+            100% { transform: translateX(48px); opacity: 0; }
         }
 
-        /* 右下角迷你金色麦克风 */
         .best-mic-icon {
             position: absolute;
-            bottom: 6%; right: 5%;
-            font-size: 1.8rem;
+            bottom: 5%; right: 4%;
+            font-size: 1.5rem;
             opacity: 0;
             z-index: 20;
-            filter: drop-shadow(0 0 8px rgba(var(--theme-rgb),0.6));
-            transform: rotate(-15deg);
+            transform: rotate(-10deg);
         }
         .best-mic-icon.animate-in {
-            animation: bestMicFadeIn 0.8s ease-out 1s forwards;
+            animation: bestMicFadeIn 0.7s ease-out 0.8s forwards;
         }
         .best-mic-icon.animate-out {
-            animation: bestMicFadeOut 0.4s ease-in forwards;
+            animation: bestMicFadeOut 0.35s ease-in forwards;
         }
         @keyframes bestMicFadeIn {
-            0% { opacity: 0; transform: rotate(-15deg) scale(0.5); }
-            100% { opacity: 0.9; transform: rotate(-15deg) scale(1); }
+            0% { opacity: 0; transform: rotate(-10deg) scale(0.7); }
+            100% { opacity: 0.78; transform: rotate(-10deg) scale(1); }
         }
         @keyframes bestMicFadeOut {
-            0% { opacity: 0.9; }
+            0% { opacity: 0.78; }
             100% { opacity: 0; }
         }
 
-        /* BEST 扫光特效（比普通转场更强） */
         .best-sweep-light {
             position: absolute;
             top: 0; left: -60%;
             width: 60%; height: 100%;
             background: linear-gradient(90deg, 
                 transparent 0%,
-                rgba(var(--theme-rgb),0) 5%,
-                rgba(255,230,150,0.06) 20%,
-                rgba(255,220,100,0.15) 40%,
-                rgba(255,240,180,0.25) 50%,
-                rgba(255,220,100,0.15) 60%,
-                rgba(var(--theme-rgb),0.06) 80%,
-                rgba(var(--theme-rgb),0) 95%,
+                rgba(var(--theme-rgb), 0.06) 40%,
+                rgba(255,255,255,0.10) 50%,
+                rgba(var(--theme-rgb), 0.06) 60%,
                 transparent 100%);
-            transform: translateX(0) skewX(-20deg);
+            transform: translateX(0) skewX(-16deg);
             opacity: 0;
             pointer-events: none;
             z-index: 15;
             will-change: transform, opacity;
         }
         .best-sweep-light.active {
-            animation: bestSweepLight 2.5s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+            animation: bestSweepLight 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.65s forwards;
         }
         @keyframes bestSweepLight {
-            0% { transform: translateX(0) skewX(-20deg); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateX(300%) skewX(-20deg); opacity: 0; }
+            0% { transform: translateX(0) skewX(-16deg); opacity: 0; }
+            12% { opacity: 1; }
+            88% { opacity: 1; }
+            100% { transform: translateX(300%) skewX(-16deg); opacity: 0; }
         }
 
-        /* BEST 文字粒子爆发效果 */
         .best-particle-burst {
             position: absolute;
             top: 50%; left: 50%;
@@ -1349,34 +1260,33 @@
             opacity: 0;
         }
 
-        /* BEST转场照片选择按钮（悬浮在椭圆框底部） */
         .best-photo-upload-btn {
             position: absolute;
-            bottom: -45px; left: 50%;
+            bottom: 14px; left: 50%;
             transform: translateX(-50%);
-            font-size: 0.65rem;
-            color: rgba(var(--theme-rgb),0.5);
+            font-size: 0.72rem;
+            color: #CBD5E1;
             cursor: pointer;
-            padding: 4px 14px;
-            border-radius: 12px;
-            background: rgba(0,0,0,0.6);
-            border: 1px solid rgba(var(--theme-rgb),0.2);
+            padding: 5px 14px;
+            border-radius: 4px;
+            background: rgba(18,21,27,0.85);
+            border: 1px solid rgba(255,255,255,0.16);
             z-index: 25;
             opacity: 0;
-            transition: opacity 0.4s, color 0.3s, border-color 0.3s;
+            transition: opacity 0.4s, color 0.2s, border-color 0.2s, background 0.2s;
             white-space: nowrap;
             pointer-events: auto;
         }
         .best-photo-upload-btn:hover {
-            color: var(--theme-color);
-            border-color: rgba(var(--theme-rgb),0.6);
+            color: #FFFFFF;
+            background: rgba(var(--theme-rgb), 0.2);
+            border-color: var(--theme-color);
         }
         .best-transition-overlay.active .best-photo-upload-btn {
-            opacity: 1;
-            transition-delay: 1.5s;
+            opacity: 0.85;
+            transition-delay: 1.3s;
         }
 
-        /* BEST 展示暂停：按钮只在展示倒计时内出现，平时保持低调不抢画面 */
         .best-pause-btn {
             position: absolute;
             top: 22px; left: 50%;
@@ -1384,56 +1294,59 @@
             z-index: 40;
             display: flex; align-items: center; gap: 7px;
             padding: 7px 16px;
-            font-family: inherit;
-            font-size: 0.72rem;
-            letter-spacing: 0.08em;
-            color: rgba(var(--theme-rgb),0.55);
-            background: rgba(0,0,0,0.55);
-            border: 1px solid rgba(var(--theme-rgb),0.22);
-            border-radius: 16px;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            letter-spacing: 0.06em;
+            color: #CBD5E1;
+            background: rgba(18,21,27,0.85);
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 4px;
             cursor: pointer;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s, color 0.3s, border-color 0.3s, background 0.3s;
-            -webkit-backdrop-filter: blur(3px);
-            backdrop-filter: blur(3px);
+            transition: opacity 0.35s, color 0.2s, border-color 0.2s, background 0.2s;
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
         }
         .best-transition-overlay.best-hold-active .best-pause-btn {
-            opacity: 0.32;
+            opacity: 0.48;
             pointer-events: auto;
         }
         .best-transition-overlay.best-paused .best-pause-btn {
             opacity: 1;
             pointer-events: auto;
-            background: rgba(0,0,0,0.72);
+            background: rgba(20,24,31,0.95);
         }
         .best-transition-overlay.best-hold-active .best-pause-btn:hover,
         .best-transition-overlay.best-paused .best-pause-btn:hover,
         .best-transition-overlay.best-paused .best-pause-btn {
-            color: var(--theme-color);
-            border-color: rgba(var(--theme-rgb),0.6);
+            color: #FFFFFF;
+            border-color: var(--theme-color);
         }
         .best-pause-hint {
             position: absolute;
             top: 62px; left: 50%;
             transform: translateX(-50%);
             z-index: 40;
-            font-size: 0.66rem;
-            letter-spacing: 0.14em;
-            color: rgba(var(--theme-rgb),0.5);
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: #CBD5E1;
+            background: rgba(18,21,27,0.82);
+            padding: 3px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.12);
             opacity: 0;
-            transition: opacity 0.4s;
+            transition: opacity 0.35s;
             pointer-events: none;
             white-space: nowrap;
         }
         .best-transition-overlay.best-paused .best-pause-hint { opacity: 1; }
-        /* 暂停时整屏装饰动画一起冻结，画面完全静止，便于截图与讲解 */
         .best-transition-overlay.best-paused * { animation-play-state: paused !important; }
 
-        /* BEST粒子飞散 */
         @keyframes bestParticleFly {
             0% { transform: translate(0, 0) scale(1); opacity: 0; }
-            15% { opacity: 1; }
+            15% { opacity: 0.7; }
             100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
         }
 
@@ -1461,30 +1374,180 @@
 
 <!-- 规则页样式。规则页是默认落地页，维度明细由 renderRulesPanel() 生成 -->
 <style id="ranking-rules-style">
-    #rankingRulesOverlay { position:fixed; inset:0; z-index:2001; display:grid; place-items:center; background:#f5f5f3; color:#202124; font-family:Inter,"Noto Sans SC",sans-serif; opacity:0; visibility:hidden; transition:opacity .8s ease,visibility .8s; cursor:pointer; overflow:auto; }
-    #rankingRulesOverlay.rules-visible { opacity:1; visibility:visible; }
-    #rankingRulesOverlay .rules-shell { width:min(1120px,calc(100% - 48px)); padding:32px 0; }
-    #rankingRulesOverlay .rules-heading { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:20px; border-bottom:1px solid #c7b582; gap:16px; }
-    #rankingRulesOverlay h2 { font-size:28px; font-weight:500; }
-    #rankingRulesOverlay .rules-period { font-size:12px; color:#666; }
-    #rankingRulesOverlay .rules-columns { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; padding:32px 0; }
-    #rankingRulesOverlay .rules-radar { background:#070605; color:#fff; padding:12px; }
-    #rankingRulesOverlay svg { display:block; width:100%; height:auto; }
-    #rankingRulesOverlay .rules-boundary { font-size:13px; text-align:center; color:#d9c78e; margin:0 12px 10px; }
-    #rankingRulesOverlay .rules-overflow { font-size:12px; text-align:center; color:#aaa; margin:0 12px 16px; }
-    #rankingRulesOverlay .rules-row { padding:14px 0; border-bottom:1px solid #deded9; }
-    #rankingRulesOverlay .rules-row-heading { display:flex; justify-content:space-between; gap:16px; font-size:16px; font-weight:500; }
-    #rankingRulesOverlay .rules-weight { color:#8a6a24; }
-    #rankingRulesOverlay .rules-description { margin-top:6px; color:#686868; font-size:13px; line-height:1.7; }
-    #rankingRulesOverlay .rules-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-top:1px solid #c7b582; padding-top:18px; font-size:12px; color:#757575; }
-    #rankingRulesOverlay .rules-next { color:#8a6a24; }
-    .rank-tie-label { display:inline-block; font-size:12px; font-weight:400; margin-left:6px; white-space:nowrap; }
-    @media(max-width:760px) { #rankingRulesOverlay .rules-columns { grid-template-columns:1fr; gap:20px; padding:20px 0; } #rankingRulesOverlay .rules-heading { flex-wrap:wrap; } #rankingRulesOverlay h2 { font-size:22px; } #rankingRulesOverlay .rules-radar { max-width:460px; width:100%; margin:auto; } }
+    #rankingRulesOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2001;
+        display: grid;
+        place-items: center;
+        background: #0D0F13;
+        color: #F2F4F8;
+        font-family: Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .65s ease, visibility .65s;
+        cursor: pointer;
+        overflow: auto;
+        scrollbar-color: rgba(255,255,255,0.20) #0D0F13;
+        scrollbar-width: thin;
+    }
+    #rankingRulesOverlay.rules-visible { opacity: 1; visibility: visible; }
+    #rankingRulesOverlay .rules-shell {
+        width: min(1120px, calc(100% - 48px));
+        padding: 22px 30px;
+        background: #14181F;
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 6px;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+        position: relative;
+    }
+    #rankingRulesOverlay .rules-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        gap: 16px;
+        position: relative;
+    }
+    #rankingRulesOverlay .rules-heading::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 56px;
+        height: 2px;
+        background: var(--theme-color);
+    }
+    #rankingRulesOverlay h2 {
+        font-size: 23px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: #F4F6FA;
+    }
+    #rankingRulesOverlay .rules-period {
+        font-family: "Ranking Inter", Inter, monospace;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: #94A0B2;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 4px;
+        padding: 4px 11px;
+    }
+    #rankingRulesOverlay .rules-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        align-items: center;
+        padding: 18px 0;
+    }
+    #rankingRulesOverlay .rules-radar {
+        background: #101319;
+        color: #fff;
+        padding: 10px 12px 12px;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 4px;
+        max-width: 470px;
+        width: 100%;
+        margin: 0 auto;
+        position: relative;
+    }
+    #rankingRulesOverlay svg { display: block; width: 100%; height: auto; }
+    #rankingRulesOverlay .rules-boundary {
+        font-family: "Ranking Inter", Inter, "Noto Sans SC", sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        text-align: center;
+        color: #CBD5E1;
+        letter-spacing: 0.03em;
+        margin: 2px 10px 4px;
+    }
+    #rankingRulesOverlay .rules-overflow {
+        font-size: 11.5px;
+        text-align: center;
+        color: #7D899C;
+        margin: 0 10px 2px;
+    }
+    #rankingRulesOverlay .rules-details {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    #rankingRulesOverlay .rules-row {
+        padding: 9px 13px;
+        background: #181C24;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-left: 2.5px solid var(--theme-color);
+        border-radius: 4px;
+    }
+    #rankingRulesOverlay .rules-row-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #F2F4F8;
+    }
+    #rankingRulesOverlay .rules-weight {
+        font-family: "Ranking Inter", Inter, monospace;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--theme-light);
+        background: rgba(var(--theme-rgb), 0.12);
+        border: 1px solid rgba(var(--theme-rgb), 0.28);
+        padding: 2px 8px;
+        border-radius: 3px;
+    }
+    #rankingRulesOverlay .rules-description {
+        margin-top: 3px;
+        color: #94A0B2;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    #rankingRulesOverlay .rules-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        padding-top: 14px;
+        font-size: 12px;
+        color: #8591A4;
+    }
+    #rankingRulesOverlay .rules-next {
+        color: #0D0F13;
+        background: var(--theme-color);
+        padding: 6px 16px;
+        border-radius: 4px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+    .rank-tie-label {
+        display: inline-block;
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--theme-light);
+        margin-left: 6px;
+        white-space: nowrap;
+    }
+    @media(max-width:760px) {
+        #rankingRulesOverlay .rules-shell { padding: 20px 18px; }
+        #rankingRulesOverlay .rules-columns { grid-template-columns: 1fr; gap: 20px; padding: 20px 0; }
+        #rankingRulesOverlay .rules-heading { flex-wrap: wrap; }
+        #rankingRulesOverlay h2 { font-size: 20px; }
+        #rankingRulesOverlay .rules-radar { max-width: 460px; width: 100%; margin: auto; }
+    }
 </style>
 <!-- 启动配置：跳过开屏动画，直接显示规则页 -->
 <style id="skip-intro-overlay">#startOverlay{display:none!important}#rankingRulesOverlay{opacity:1!important;visibility:visible!important}</style>
 <!-- 启动配置：隐藏开屏的模型/工具署名条（想显示就删掉这条样式） -->
 <style id="hide-model-strip">#startOverlay .model-strip,#startOverlay .disclaimer{display:none!important}</style>
+<style id="radar-canvas-layer">#radarCanvas { position: relative; z-index: 1; }</style>
 <section id="rankingRulesOverlay" aria-label="评分细则与雷达图白板" aria-hidden="true">
     <div class="rules-shell">
         <header class="rules-heading"><h2>六维评分 · 规则说明</h2><span class="rules-period" id="rulesPeriod"></span></header>
@@ -2327,7 +2390,7 @@
                 const bodyKey = `${rgb.r >> 4},${rgb.g >> 4},${rgb.b >> 4}`;
                 if (lastBodyTheme !== bodyKey) {
                     lastBodyTheme = bodyKey;
-                    document.body.style.background = `radial-gradient(ellipse at 50% 44%, ${hexToRgba(theme, 0.16)} 0%, rgba(0,0,0,0.98) 62%, #000000 100%)`;
+                    document.body.style.background = `radial-gradient(ellipse at 50% 44%, ${hexToRgba(theme, 0.06)} 0%, #0D0F13 62%, #0B0D11 100%)`;
                 }
             }
             let lastBodyTheme = '';
@@ -3622,7 +3685,7 @@
             const RADAR_CONTENT_SCALE = 1.40;
             // 标签块尺寸估算：与 drawRadar 内的排版常量保持一致（BEST / 维度名 / 分数三段）
             const RADAR_LABEL_HALF_W = 132;
-            const RADAR_LABEL_TOP = 88;
+            const RADAR_LABEL_TOP = 120;
             const RADAR_LABEL_BOTTOM = 64;
                         function fitRadarContent(scores) {
                 const width = radarCanvas.width;
@@ -3683,7 +3746,7 @@
                 radarLayoutOffsetToY = -(bounds.top + bounds.bottom) / 2;
             }
 
-                        function drawRadar(){
+            function drawRadar(){
                 const w = radarCanvas.width, h = radarCanvas.height;
                 fitRadarContent(targetScores);
                 const now = performance.now();
@@ -3701,13 +3764,13 @@
                 const clamp01 = (x) => Math.max(0, Math.min(1, x));
                 const zoomEased = easeOutCubic(clamp01(zoomProgress));
                 const R = maxR * zoomEased;              // 10 分最外圈半径（超过 10 分按原版非线性比例外溢）
-                const frameR = R * 1.10;                 // 结构外框：超过 10 分的顶点会冲出这圈
-                const dashR = R * 1.18;                  // 虚线外环半径
+                const frameR = R * 1.10;                 // 辅助外框半径
                 const theme = currentTheme;
-                const themeLight = mixHex(theme, '#FFFFFF', 0.58);
-                const themePale = mixHex(theme, '#FFFFFF', 0.88);
+                const themeLight = mixHex(theme, '#FFFFFF', 0.45);
+                const themePale = mixHex(theme, '#FFFFFF', 0.82);
+                const strokeTheme = mixHex(theme, '#FFFFFF', 0.16);
                 const fillEased = easeOutQuart(clamp01(fillProgress));
-                const scoreAlpha = Math.min(1, fillEased * 1.55);
+                const scoreAlpha = Math.min(1, fillEased * 1.5);
 
                 ctx.clearRect(0, 0, w, h);
                 if (R < 2) return;
@@ -3725,243 +3788,192 @@
                     ctx.closePath();
                 };
 
-                // ===== 1. 环境光：主题色由中心向外自然衰减 =====
+                // ===== 1. 克制的柔和底光（仅提供轻微层次，不做强发光） =====
                 const glowKey = cx + 'x' + cy + 'x' + maxR + 'x' + theme;
                 if (ambientGlowCache.key !== glowKey) {
-                    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 1.58);
-                    gradient.addColorStop(0, hexToRgba(theme, 0.28));
-                    gradient.addColorStop(0.40, hexToRgba(theme, 0.12));
-                    gradient.addColorStop(0.72, hexToRgba(theme, 0.026));
+                    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 1.35);
+                    gradient.addColorStop(0, hexToRgba(theme, 0.08));
+                    gradient.addColorStop(0.55, hexToRgba(theme, 0.025));
                     gradient.addColorStop(1, 'transparent');
                     ambientGlowCache = { key: glowKey, gradient };
                 }
                 ctx.fillStyle = ambientGlowCache.gradient;
                 ctx.beginPath();
-                ctx.arc(cx, cy, maxR * 1.58, 0, Math.PI * 2);
+                ctx.arc(cx, cy, maxR * 1.35, 0, Math.PI * 2);
                 ctx.fill();
 
-                // ===== 2. 虚线外环（画在数据下层，像取景框） =====
-                ctx.setLineDash([7, 9]);
-                traceHex(dashR);
-                ctx.strokeStyle = 'rgba(255,255,255,0.26)';
-                ctx.lineWidth = 1.15;
+                // ===== 入场扩散波（轻柔细线，保持切换节奏但不刺眼） =====
+                const pulseElapsed = now - radarEntryStart;
+                if (pulseElapsed >= 0 && pulseElapsed < 1600) {
+                    for (let ring = 0; ring < 2; ring++) {
+                        const pulse = (pulseElapsed - ring * 180) / 1100;
+                        if (pulse <= 0 || pulse >= 1) continue;
+                        traceHex(maxR * (0.18 + 0.88 * pulse));
+                        ctx.strokeStyle = hexToRgba(theme, (1 - pulse) * 0.22);
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
+                }
+
+                // ===== 2. 简洁六边形网格底板（HLTV / CSstats 官方数据图风格） =====
+                traceHex(R);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.022)';
+                ctx.fill();
+
+                const bandScores = [10, 8, 6, 4, 2];
+                for (let b = 0; b < bandScores.length; b++) {
+                    traceHex(dimensionRadiusRatio(bandScores[b]) * R);
+                    ctx.fillStyle = (b % 2 === 0)
+                        ? 'rgba(255, 255, 255, 0.024)'
+                        : 'rgba(17, 20, 26, 0.36)';
+                    ctx.fill();
+                }
+
+                // 淡雅辅助外参考框（极细线，弱化边界存在感）
+                traceHex(frameR);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+                ctx.lineWidth = 1;
                 ctx.stroke();
-                ctx.setLineDash([]);
 
-                // ===== 3. 数据多边形（先铺填充，网格再压在上面形成「玻璃板」层次） =====
-                const polygonScores = effectivePolygonScores(now);
-                const polygonPoints = [];
-                ctx.beginPath();
-                for (let i = 0; i < 6; i++) {
-                    const mappedRatio = dimensionRadiusRatio(polygonScores[i]);
-                    const r = mappedRatio * R * fillEased;
-                    const x = cx + r * HEX_COS[i];
-                    const y = cy + r * HEX_SIN[i];
-                    polygonPoints.push({ x, y });
-                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.closePath();
-
-                if (fillProgress > 0.001) {
-                    // 垂直渐变填充：顶部亮、底部沉，模拟数据卡里那种「发光板材」质感
-                    const fillGradient = ctx.createLinearGradient(cx - R * 0.35, cy - R, cx + R * 0.35, cy + R);
-                    fillGradient.addColorStop(0, hexToRgba(mixHex(theme, '#FFFFFF', 0.24), 0.94 * fillEased));
-                    fillGradient.addColorStop(0.48, hexToRgba(theme, 0.92 * fillEased));
-                    fillGradient.addColorStop(1, hexToRgba(mixHex(theme, '#000000', 0.48), 0.94 * fillEased));
-                    ctx.fillStyle = fillGradient;
-                    ctx.fill();
-
-                    // 左上到右下的柔光扫过，让填充不至于像一块平色
-                    const sheen = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.5, cy + R);
-                    sheen.addColorStop(0, 'rgba(255,255,255,' + (0.14 * fillEased) + ')');
-                    sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
-                    ctx.fillStyle = sheen;
-                    ctx.fill();
-
-                    // 左上光源：模拟视频里从斜上方打下来的高光
-                    const keyLight = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.42, 0, cx - R * 0.34, cy - R * 0.42, R * 1.15);
-                    keyLight.addColorStop(0, 'rgba(255,255,255,' + (0.14 * fillEased) + ')');
-                    keyLight.addColorStop(0.4, 'rgba(255,255,255,' + (0.03 * fillEased) + ')');
-                    keyLight.addColorStop(1, 'rgba(255,255,255,0)');
-                    ctx.fillStyle = keyLight;
-                    ctx.fill();
-
-                    // 中心高光：让多边形内部有层次
-                    const heartGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-                    heartGlow.addColorStop(0, hexToRgba(themePale, 0.16 * fillEased));
-                    heartGlow.addColorStop(0.55, hexToRgba(theme, 0.05 * fillEased));
-                    heartGlow.addColorStop(1, 'transparent');
-                    ctx.fillStyle = heartGlow;
-                    ctx.fill();
-                }
-
-                // ===== 4. 结构层：辐射轴 + 同心刻度环 + 外框 + 中心基准 =====
+                // 辐射轴线
                 for (let i = 0; i < 6; i++) {
                     const cos = HEX_COS[i];
                     const sin = HEX_SIN[i];
                     ctx.beginPath();
-                    ctx.moveTo(cx + R * 0.06 * cos, cy + R * 0.06 * sin);
-                    ctx.lineTo(cx + frameR * cos, cy + frameR * sin);
-                    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + R * cos, cy + R * sin);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
                     ctx.lineWidth = 1;
                     ctx.stroke();
+
                     ctx.beginPath();
-                    ctx.moveTo(cx + R * 0.80 * cos, cy + R * 0.80 * sin);
+                    ctx.moveTo(cx + R * cos, cy + R * sin);
                     ctx.lineTo(cx + frameR * cos, cy + frameR * sin);
-                    ctx.strokeStyle = hexToRgba(themeLight, 0.30);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
                     ctx.lineWidth = 1;
                     ctx.stroke();
                 }
 
+                // 同心分档环（2 / 4 / 6 / 8）
                 const gridScores = [2, 4, 6, 8];
                 for (let l = 0; l < gridScores.length; l++) {
                     traceHex(dimensionRadiusRatio(gridScores[l]) * R);
-                    ctx.strokeStyle = 'rgba(255,255,255,' + (gridScores[l] === 8 ? 0.30 : 0.20) + ')';
+                    ctx.strokeStyle = gridScores[l] === 8
+                        ? 'rgba(255, 255, 255, 0.21)'
+                        : 'rgba(255, 255, 255, 0.12)';
                     ctx.lineWidth = 1;
                     ctx.stroke();
                 }
 
-                // 10 分最外圈：超过这条线的维度按非线性比例向外溢出（原版的核心视觉特性）
+                // 10 分基准外圈（清晰、克制的满分参考线，超过此线向外溢出）
                 traceHex(R);
-                ctx.strokeStyle = hexToRgba(themePale, 0.55);
-                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                // 外框：双线取景框的外圈（溢出图形会冲到这圈之外）
-                traceHex(frameR);
-                ctx.strokeStyle = hexToRgba(mixHex(theme, '#FFFFFF', 0.62), 0.85);
-                ctx.lineWidth = 1.9;
-                ctx.stroke();
+                // 中心基准点
+                ctx.beginPath();
+                ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                ctx.fill();
 
-                // 外框顶点菱形节点
-                for (let i = 0; i < 6; i++) {
-                    const vx = cx + frameR * HEX_COS[i];
-                    const vy = cy + frameR * HEX_SIN[i];
-                    ctx.save();
-                    ctx.translate(vx, vy);
-                    ctx.rotate(Math.PI / 4);
-                    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-                    ctx.fillRect(-2.4, -2.4, 4.8, 4.8);
-                    ctx.fillStyle = hexToRgba(theme, 0.9);
-                    ctx.fillRect(-1.2, -1.2, 2.4, 2.4);
-                    ctx.restore();
-                }
-
-                // 顶部轴线上的刻度数字（小号、低对比，作为 HUD 装饰）
-                ctx.font = '400 16px Inter, "Noto Sans SC", sans-serif';
+                // 顶部轴线刻度数字（2 / 4 / 6 / 8 / 10）
+                ctx.font = '600 15px "Ranking Inter", Inter, sans-serif';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                for (let l = 0; l < gridScores.length - 1; l++) {
-                    const r = dimensionRadiusRatio(gridScores[l]) * R;
-                    ctx.fillStyle = 'rgba(255,255,255,0.24)';
-                    ctx.fillText(String(gridScores[l]), cx + 13, cy - r + 10);
+                const tickLabels = [2, 4, 6, 8, 10];
+                for (let l = 0; l < tickLabels.length; l++) {
+                    const val = tickLabels[l];
+                    const r = dimensionRadiusRatio(val) * R;
+                    ctx.fillStyle = val === 10
+                        ? 'rgba(255, 255, 255, 0.62)'
+                        : 'rgba(255, 255, 255, 0.32)';
+                    ctx.fillText(String(val), cx + 10, cy - r + (val === 10 ? 18 : 11));
                 }
 
-                // 中心基准十字 + 光点
-                ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(cx - 17, cy); ctx.lineTo(cx + 17, cy);
-                ctx.moveTo(cx, cy - 17); ctx.lineTo(cx, cy + 17);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-                ctx.fillStyle = hexToRgba(theme, 0.8);
-                ctx.shadowBlur = 14;
-                ctx.shadowColor = theme;
-                ctx.fill();
-                ctx.shadowBlur = 0;
-
-                // ===== 5. 入场脉冲：三圈由内向外扩散的六边形光波 =====
-                const pulseElapsed = now - radarEntryStart;
-                if (pulseElapsed >= 0 && pulseElapsed < 2000) {
-                    for (let ring = 0; ring < 3; ring++) {
-                        const pulse = (pulseElapsed - ring * 180) / 1320;
-                        if (pulse <= 0 || pulse >= 1) continue;
-                        traceHex(frameR * (0.16 + 0.96 * pulse));
-                        ctx.strokeStyle = 'rgba(255,255,255,' + ((1 - pulse) * 0.10) + ')';
-                        ctx.lineWidth = 1.2;
-                        ctx.stroke();
-                        traceHex(frameR * (0.16 + 0.96 * pulse));
-                        ctx.strokeStyle = hexToRgba(theme, (1 - pulse) * 0.30);
-                        ctx.lineWidth = 1 + (1 - pulse) * 3.2;
-                        ctx.shadowBlur = 22 * (1 - pulse);
-                        ctx.shadowColor = theme;
-                        ctx.stroke();
-                        ctx.shadowBlur = 0;
+                // ===== 3. 数据多边形（纯净半透明填充 + 清晰实线轮廓 + 圆形数据点） =====
+                const polygonScores = effectivePolygonScores(now);
+                const polygonPoints = [];
+                const traceDataPolygon = () => {
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const mappedRatio = dimensionRadiusRatio(polygonScores[i]);
+                        const r = mappedRatio * R * fillEased;
+                        const x = cx + r * HEX_COS[i];
+                        const y = cy + r * HEX_SIN[i];
+                        if (polygonPoints.length < 6) polygonPoints.push({ x, y, score: polygonScores[i] });
+                        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                     }
-                }
+                    ctx.closePath();
+                };
+                traceDataPolygon();
 
-                // ===== 6. 数据描边 + 顶点节点 =====
                 if (fillProgress > 0.001) {
+                    // 干净通透的官方数据图渐变填充，底网刻度清晰可见
+                    const fillGradient = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+                    fillGradient.addColorStop(0, hexToRgba(theme, 0.44 * fillEased));
+                    fillGradient.addColorStop(0.55, hexToRgba(theme, 0.32 * fillEased));
+                    fillGradient.addColorStop(1, hexToRgba(theme, 0.22 * fillEased));
+                    ctx.fillStyle = fillGradient;
+                    ctx.fill();
+
+                    // 干净锐利的数据轮廓线（轻微投影增强可读性，不做霓虹外发光）
                     ctx.save();
-                    // 外发光：先铺一圈主题色柔光
-                    ctx.strokeStyle = hexToRgba(theme, 0.30 * fillEased);
-                    ctx.lineWidth = 22;
-                    ctx.stroke();
-                    // 主描边：主题亮色 + 辉光
-                    ctx.shadowColor = hexToRgba(theme, 0.95);
-                    ctx.shadowBlur = 54 * fillEased;
-                    ctx.strokeStyle = hexToRgba(themeLight, 0.98 * fillEased);
-                    ctx.lineWidth = 4;
-                    ctx.stroke();
-                    ctx.shadowBlur = 0;
-                    // 内层白色高光
-                    ctx.strokeStyle = 'rgba(255,255,255,' + (0.92 * fillEased) + ')';
-                    ctx.lineWidth = 1.4;
+                    ctx.lineJoin = 'round';
+                    ctx.shadowColor = hexToRgba(theme, 0.35);
+                    ctx.shadowBlur = 10 * fillEased;
+                    ctx.strokeStyle = hexToRgba(strokeTheme, 0.96 * fillEased);
+                    ctx.lineWidth = 2.8;
                     ctx.stroke();
                     ctx.restore();
 
-                    // 顶点菱形节点（白芯 + 主题色外框）
-                    const nodeAlpha = clamp01((fillProgress - 0.22) / 0.78);
-                    polygonPoints.forEach((point, index) => {
-                        const size = 8 + Math.sin(now / 260 + index) * 0.8;
+                    // 简洁圆形数据顶点（超 10 分外溢点加一圈细环标识）
+                    const nodeAlpha = clamp01((fillProgress - 0.25) / 0.75);
+                    polygonPoints.forEach((point) => {
+                        const isOverflow = point.score > RADAR_MAX_SCORE;
                         ctx.save();
-                        ctx.translate(point.x, point.y);
-                        ctx.rotate(Math.PI / 4);
-                        ctx.shadowBlur = 18 * nodeAlpha;
-                        ctx.shadowColor = theme;
-                        ctx.fillStyle = hexToRgba(theme, 0.95 * nodeAlpha);
-                        ctx.fillRect(-size / 2, -size / 2, size, size);
-                        ctx.shadowBlur = 0;
-                        ctx.fillStyle = 'rgba(255,255,255,' + (0.95 * nodeAlpha) + ')';
-                        const inner = size * 0.30;
-                        ctx.fillRect(-inner, -inner, inner * 2, inner * 2);
+                        ctx.globalAlpha = nodeAlpha;
+                        if (isOverflow) {
+                            ctx.beginPath();
+                            ctx.arc(point.x, point.y, 10, 0, Math.PI * 2);
+                            ctx.strokeStyle = hexToRgba(themeLight, 0.55);
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+                        }
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, isOverflow ? 5.2 : 4.4, 0, Math.PI * 2);
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fill();
+                        ctx.lineWidth = 2.2;
+                        ctx.strokeStyle = theme;
+                        ctx.stroke();
                         ctx.restore();
                     });
 
-                    // 改分即时反馈：被编辑维度的顶点沿轴扩散一圈光环，随过渡一起衰减
+                    // 改分即时反馈：被编辑维度的顶点扩散细环
                     if (scoreEditPulseDim >= 0 && now - scoreEditPulseStart < SCORE_EDIT_PULSE_DURATION) {
                         const pulseT = (now - scoreEditPulseStart) / SCORE_EDIT_PULSE_DURATION;
                         const pulseR = dimensionRadiusRatio(polygonScores[scoreEditPulseDim]) * R;
                         const pulseX = cx + pulseR * HEX_COS[scoreEditPulseDim];
                         const pulseY = cy + pulseR * HEX_SIN[scoreEditPulseDim];
                         ctx.beginPath();
-                        ctx.arc(pulseX, pulseY, 12 + 52 * pulseT, 0, Math.PI * 2);
-                        ctx.strokeStyle = hexToRgba(themePale, (1 - pulseT) * 0.9);
-                        ctx.lineWidth = 2.6 * (1 - pulseT) + 0.4;
-                        ctx.shadowBlur = 22 * (1 - pulseT);
-                        ctx.shadowColor = theme;
+                        ctx.arc(pulseX, pulseY, 10 + 42 * pulseT, 0, Math.PI * 2);
+                        ctx.strokeStyle = hexToRgba(themeLight, (1 - pulseT) * 0.8);
+                        ctx.lineWidth = 2 * (1 - pulseT) + 0.5;
                         ctx.stroke();
-                        ctx.shadowBlur = 0;
                     }
                 }
 
-                // ===== 7. 维度标签：BEST 徽标 / 维度名 / 分数 =====
-                // 分数使用从白到主题色的垂直渐变，和右侧数据卡片的高亮数字同一套语言。
-                const scoreGradient = ctx.createLinearGradient(0, cy - R, 0, cy + R);
-                scoreGradient.addColorStop(0, '#FFFFFF');
-                scoreGradient.addColorStop(1, mixHex(theme, '#FFFFFF', 0.64));
-                const nameFont = '600 27px Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif';
-                const scoreFont = '700 58px "Ranking Inter", Inter, "Noto Sans SC", sans-serif';
-                const bestFont = '700 20px Inter, "Noto Sans SC", sans-serif';
+                // ===== 4. 维度数据标签：BEST 标记 / 分数 / 细分割条 / 维度名 =====
+                const nameFont = '500 25px Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif';
+                const scoreFont = '700 56px "Ranking Inter", Inter, "Noto Sans SC", sans-serif';
+                const bestFont = '700 24px "Ranking Inter", Inter, "Noto Sans SC", sans-serif';
 
                 for (let i = 0; i < 6; i++) {
                     const cos = HEX_COS[i];
                     const sin = HEX_SIN[i];
                     const isCenter = Math.abs(cos) < 0.1;
-                    // 标签环：平时贴住外框；某个维度因超过 10 分的非线性外溢冲出外框时，
-                    // 该轴标签跟着数据点一起外移，保证文字始终在图形之外（原版的溢出效果完整保留）。
+                    // 标签环：平时贴住外框；超过 10 分非线性外溢时随顶点外移，保持不遮挡
                     const labelRadius = Math.max(frameR, dimensionRadiusRatio(targetScores[i]) * R + 10);
                     const vertexX = cx + labelRadius * cos;
                     const vertexY = cy + labelRadius * sin;
@@ -3977,7 +3989,7 @@
                     const isHoverScore = radarHoverDim === i && radarHoverKind === 'score' && !isEditingDim;
                     const isHoverName = radarHoverDim === i && radarHoverKind === 'name' && !isEditingName;
 
-                    // BEST 徽标透明度平滑：夺冠淡入、失冠淡出（每帧向目标靠拢）
+                    // BEST 徽标透明度平滑：夺冠淡入、失冠淡出
                     const bestAlphaTarget = isBest ? 1 : 0;
                     if (bestLabelAlpha[i] === null) bestLabelAlpha[i] = bestAlphaTarget;
                     else bestLabelAlpha[i] += (bestAlphaTarget - bestLabelAlpha[i]) * 0.14;
@@ -3999,87 +4011,83 @@
                         h: 136,
                         nameBottom: y + 22
                     };
-                    if (radarEditDim === i) positionRadarScoreInput(); // 布局重排时输入框跟着标签走
+                    if (radarEditDim === i) positionRadarScoreInput();
                     if (scoreAlpha <= 0.02) continue;
 
-                    // 轴末端的引导刻线 + 光点（把标签和雷达图连起来）
+                    // 轴末端细引线
                     ctx.beginPath();
-                    ctx.moveTo(cx + (labelRadius - 6) * cos, cy + (labelRadius - 6) * sin);
-                    ctx.lineTo(cx + (labelRadius + 22) * cos, cy + (labelRadius + 22) * sin);
-                    ctx.strokeStyle = 'rgba(255,255,255,' + (0.24 * scoreAlpha) + ')';
-                    ctx.lineWidth = 1;
+                    ctx.moveTo(cx + (labelRadius - 2) * cos, cy + (labelRadius - 2) * sin);
+                    ctx.lineTo(cx + (labelRadius + 16) * cos, cy + (labelRadius + 16) * sin);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.20 * scoreAlpha) + ')';
+                    ctx.lineWidth = 1.2;
                     ctx.stroke();
-                    ctx.beginPath();
-                    ctx.arc(cx + (labelRadius + 22) * cos, cy + (labelRadius + 22) * sin, 2, 0, Math.PI * 2);
-                    ctx.fillStyle = hexToRgba(themeLight, 0.8 * scoreAlpha);
-                    ctx.fill();
 
                     ctx.textBaseline = 'middle';
                     ctx.textAlign = align;
                     ctx.shadowBlur = 0;
                     ctx.shadowColor = 'transparent';
 
-                    // BEST 徽标（小号、带下划线，不再用超大衬线字压住画面）
+                    // BEST 徽标：干净平直的官方数据小标签（无斜切、无科幻字体）
                     const bestDrawAlpha = scoreAlpha * clamp01(bestLabelAlpha[i] === null ? 0 : bestLabelAlpha[i]);
                     if (bestDrawAlpha > 0.01) {
                         ctx.save();
                         ctx.globalAlpha = bestDrawAlpha;
                         ctx.font = bestFont;
-                        ctx.letterSpacing = '2px';
+                        ctx.letterSpacing = '3px';
+                        ctx.textAlign = 'left';
                         const bestText = 'BEST';
-                        const bestW = ctx.measureText(bestText).width - 2;
-                        const bestX = align === 'left' ? x : (align === 'right' ? x - bestW : x - bestW / 2);
-                        const bestY = y - 72;
-                        ctx.fillStyle = hexToRgba(themePale, 0.95);
-                        ctx.shadowBlur = 12;
-                        ctx.shadowColor = theme;
-                        ctx.fillText(bestText, bestX, bestY);
-                        ctx.shadowBlur = 0;
+                        const bestW = ctx.measureText(bestText).width - 3;
+                        const padX = 12;
+                        const pillW = bestW + padX * 2;
+                        const pillH = 34;
+                        let pillX = align === 'left' ? x : (align === 'right' ? x - pillW : x - pillW / 2);
+                        pillX = Math.max(14, Math.min(w - 14 - pillW, pillX));
+                        const bestY = y - 74;
+                        const topY = bestY - pillH / 2;
+                        const rad = 4;
+
                         ctx.beginPath();
-                        ctx.moveTo(bestX, bestY + 12);
-                        ctx.lineTo(bestX + bestW, bestY + 12);
-                        ctx.strokeStyle = hexToRgba(theme, 0.55);
-                        ctx.lineWidth = 1.4;
+                        ctx.roundRect(pillX, topY, pillW, pillH, rad);
+                        ctx.fillStyle = hexToRgba(theme, 0.20);
+                        ctx.fill();
+                        ctx.strokeStyle = hexToRgba(themeLight, 0.72);
+                        ctx.lineWidth = 1.5;
                         ctx.stroke();
+
+                        ctx.fillStyle = themePale;
+                        ctx.fillText(bestText, pillX + padX, bestY + 1);
                         ctx.restore();
                     }
 
-                    // 分数（上层）：悬停高亮 + 主题辉光，提示可直接点击改分
+                    // 分数（上层）：纯白清晰数值，悬停高亮
                     if (!isEditingDim) {
                         ctx.font = scoreFont;
-                        ctx.fillStyle = scoreGradient;
+                        ctx.fillStyle = isHoverScore ? themePale : '#F4F6FA';
                         ctx.globalAlpha = scoreAlpha;
-                        if (isHoverScore) {
-                            ctx.shadowBlur = 18;
-                            ctx.shadowColor = theme;
-                        }
                         ctx.fillText(valStr, x, y - 8);
-                        ctx.shadowBlur = 0;
-                        ctx.shadowColor = 'transparent';
                         ctx.globalAlpha = 1;
-                        if (isHoverScore) {
-                            const lineX = align === 'left' ? x : (align === 'right' ? x - valW : x - valW / 2);
-                            ctx.beginPath();
-                            ctx.moveTo(lineX, y + 26);
-                            ctx.lineTo(lineX + valW, y + 26);
-                            ctx.strokeStyle = hexToRgba(themePale, 0.9 * scoreAlpha);
-                            ctx.lineWidth = 1.6;
-                            ctx.stroke();
-                        }
                     }
 
-                    // 维度名（下层）：悬停高亮并加下划线，提示可直接点击改名
+                    // 简洁短强调横线（位于分数与维度名之间）
+                    const barW = isHoverScore ? Math.min(Math.max(valW, 42), 96) : 34;
+                    const barX = align === 'left' ? x : (align === 'right' ? x - barW : x - barW / 2);
+                    ctx.fillStyle = hexToRgba(isHoverScore ? themeLight : theme, (isHoverScore ? 0.95 : 0.78) * scoreAlpha);
+                    ctx.fillRect(barX, y + 23, barW, 2);
+
+                    // 维度名（下层）：柔和清晰的中文/英文维度标签
                     if (!isEditingName) {
                         ctx.font = nameFont;
-                        ctx.fillStyle = isHoverName ? hexToRgba(themePale, 1) : 'rgba(255,255,255,0.66)';
-                        ctx.fillText(dimNames[i], x, y + 44);
+                        ctx.fillStyle = isHoverName ? '#FFFFFF' : 'rgba(186, 198, 214, 0.82)';
+                        ctx.globalAlpha = scoreAlpha;
+                        ctx.fillText(dimNames[i], x, y + 46);
+                        ctx.globalAlpha = 1;
                         if (isHoverName) {
                             const lineX = align === 'left' ? x : (align === 'right' ? x - nameW : x - nameW / 2);
                             ctx.beginPath();
-                            ctx.moveTo(lineX, y + 60);
-                            ctx.lineTo(lineX + nameW, y + 60);
-                            ctx.strokeStyle = hexToRgba(themePale, 0.9 * scoreAlpha);
-                            ctx.lineWidth = 1.6;
+                            ctx.moveTo(lineX, y + 63);
+                            ctx.lineTo(lineX + nameW, y + 63);
+                            ctx.strokeStyle = hexToRgba(themeLight, 0.9 * scoreAlpha);
+                            ctx.lineWidth = 1.5;
                             ctx.stroke();
                         }
                     }
@@ -4170,7 +4178,9 @@
                     const zoomRadiusProgress = 1 - Math.pow(1 - Math.min(1, Math.max(0, zoomProgress)), 3);
                     const extendsBeyondGrid = targetScores.some(score =>
                         dimensionRadiusRatio(score) * fillRadiusProgress * zoomRadiusProgress > 1.035);
-                    if (extendsBeyondGrid) {
+                    // 新版 10 分制下数据可能不越界：按原版典型条目的 0.88 时机补一次整体收位，
+                    // 让每次切换都保留原版那条整体缩放/位移。
+                    if (extendsBeyondGrid || fillRadiusProgress > 0.88) {
                         radarLayoutStart = now;
                         radarLayoutDuration = Math.max(1,
                             Math.max(animStart + animDuration, fillStartTime + 300 + FILL_DURATION) - now);
@@ -4588,12 +4598,11 @@
             // 维度名可以在页面上就地改，所以这里必须是可重复调用的函数 ——
             // 改名后调用一次，规则页立刻与新名字保持一致。
             // 两个 <g> 容器本身是空的（样式挂在元素上），replaceChildren 不会丢样式。
-                        function renderRulesMeta() {
+            function renderRulesMeta() {
                 rulesGrid.replaceChildren();
                 rulesLabels.replaceChildren();
                 const R = 500;
                 const frameR = R * 1.10;
-                const dashR = R * 1.18;
                 const theme = currentTheme;
                 const trace = (radius, attributes) => rulesSvgElement('polygon', Object.assign({
                     points: rulesPoints(radius).map(point => point.join(',')).join(' '),
@@ -4602,51 +4611,62 @@
                     'stroke-linecap': 'round'
                 }, attributes), rulesGrid);
 
-                // 规则页的雷达光晕跟随当前主题色（默认金色）
+                // 规则页的雷达光晕极克制，仅微弱烘托层次
                 const glow = document.getElementById('rulesRadarGlow');
                 if (glow) {
                     const stops = glow.querySelectorAll('stop');
-                    const alphas = [0.20, 0.11, 0.055, 0];
+                    const alphas = [0.09, 0.04, 0.015, 0];
                     stops.forEach((stop, index) => {
                         stop.setAttribute('stop-color', index === stops.length - 1 ? '#000000' : theme);
                         stop.setAttribute('stop-opacity', String(alphas[index] ?? 0));
                     });
                 }
 
-                // 外圈结构：虚线外环 + 结构外框
-                trace(dashR, { stroke: '#FFFFFF', 'stroke-opacity': .32, 'stroke-width': 2.4, 'stroke-dasharray': '9 12' });
-                trace(frameR, { stroke: '#FFFFFF', 'stroke-opacity': .92, 'stroke-width': 3.6 });
-
-                // 辐射轴
-                rulesPoints(frameR).forEach(point => {
-                    rulesSvgElement('line', { x1: 800, y1: 800, x2: point[0], y2: point[1], stroke: '#FFFFFF', 'stroke-opacity': .26, 'stroke-width': 2.4 }, rulesGrid);
-                });
-
-                // 同心刻度环 + 顶部刻度数字（2 / 4 / 6 / 8 分）
-                for (let level = 0; level < rulesGridScores.length; level++) {
-                    const gridScore = rulesGridScores[level];
-                    if (gridScore === RADAR_MAX_SCORE) continue;
-                    const radius = dimensionRadiusRatio(gridScore) * R;
-                    trace(radius, { stroke: '#FFFFFF', 'stroke-opacity': gridScore === 8 ? .46 : .32, 'stroke-width': 3 });
-                    rulesSvgElement('text', { x: 814, y: 800 - radius + 14, 'font-size': 40, 'font-family': 'Inter, sans-serif', 'font-weight': 400, fill: 'rgba(255,255,255,0.62)' }, rulesLabels, String(gridScore));
+                // 简洁同心分档明暗底板
+                trace(R, { fill: 'rgba(255, 255, 255, 0.024)', stroke: 'none' });
+                const bandScores = [10, 8, 6, 4, 2];
+                for (let b = 0; b < bandScores.length; b++) {
+                    trace(dimensionRadiusRatio(bandScores[b]) * R, {
+                        fill: b % 2 === 0 ? 'rgba(255, 255, 255, 0.025)' : 'rgba(16, 19, 25, 0.42)',
+                        stroke: 'none'
+                    });
                 }
 
-                // 10 分最外圈：超过此线按非线性比例向外溢出（与榜单主图一致）
-                trace(R, { stroke: theme, 'stroke-opacity': .90, 'stroke-width': 3.2 });
+                // 极细外参考框
+                trace(frameR, { stroke: '#FFFFFF', 'stroke-opacity': .12, 'stroke-width': 2 });
 
-                // 中心基准十字 + 光点
-                rulesSvgElement('line', { x1: 778, y1: 800, x2: 822, y2: 800, stroke: '#FFFFFF', 'stroke-opacity': .22 }, rulesGrid);
-                rulesSvgElement('line', { x1: 800, y1: 778, x2: 800, y2: 822, stroke: '#FFFFFF', 'stroke-opacity': .22 }, rulesGrid);
-                rulesSvgElement('circle', { cx: 800, cy: 800, r: 6, fill: theme, 'fill-opacity': .8 }, rulesGrid);
+                // 辐射轴线
+                const framePts = rulesPoints(frameR);
+                const r10Pts = rulesPoints(R);
+                framePts.forEach((point, i) => {
+                    rulesSvgElement('line', { x1: 800, y1: 800, x2: r10Pts[i][0], y2: r10Pts[i][1], stroke: '#FFFFFF', 'stroke-opacity': .18, 'stroke-width': 2 }, rulesGrid);
+                    rulesSvgElement('line', { x1: r10Pts[i][0], y1: r10Pts[i][1], x2: point[0], y2: point[1], stroke: '#FFFFFF', 'stroke-opacity': .10, 'stroke-width': 2 }, rulesGrid);
+                });
 
-                // 外框顶点节点 + 维度名
-                rulesPoints(frameR).forEach((point, index) => {
-                    rulesSvgElement('circle', { cx: point[0], cy: point[1], r: 4.2, fill: '#FFFFFF', 'fill-opacity': .7 }, rulesGrid);
+                // 同心刻度环 + 顶部刻度数字（2 / 4 / 6 / 8 / 10 分）
+                for (let level = 0; level < rulesGridScores.length; level++) {
+                    const gridScore = rulesGridScores[level];
+                    const radius = dimensionRadiusRatio(gridScore) * R;
+                    if (gridScore === RADAR_MAX_SCORE) {
+                        trace(R, { stroke: '#FFFFFF', 'stroke-opacity': .45, 'stroke-width': 3 });
+                        rulesSvgElement('text', { x: 816, y: 800 - radius + 34, 'font-size': 32, 'font-family': '"Ranking Inter", Inter, sans-serif', 'font-weight': 600, fill: 'rgba(255,255,255,0.72)' }, rulesLabels, '10');
+                    } else {
+                        trace(radius, { stroke: '#FFFFFF', 'stroke-opacity': gridScore === 8 ? .28 : .16, 'stroke-width': 2 });
+                        rulesSvgElement('text', { x: 816, y: 800 - radius + 22, 'font-size': 30, 'font-family': '"Ranking Inter", Inter, sans-serif', 'font-weight': 500, fill: 'rgba(255,255,255,0.42)' }, rulesLabels, String(gridScore));
+                    }
+                }
+
+                // 中心基准点
+                rulesSvgElement('circle', { cx: 800, cy: 800, r: 5, fill: '#FFFFFF', 'fill-opacity': .42 }, rulesGrid);
+
+                // 外框顶点与维度名
+                framePts.forEach((point, index) => {
+                    rulesSvgElement('circle', { cx: r10Pts[index][0], cy: r10Pts[index][1], r: 4, fill: '#FFFFFF', 'fill-opacity': .45 }, rulesGrid);
                     const centered = index === 0 || index === 3;
                     const right = index === 1 || index === 2;
-                    const labelX = centered ? 800 : point[0] + (right ? 46 : -46);
-                    const labelY = centered ? point[1] + (index === 0 ? -92 : 92) : point[1];
-                    rulesSvgElement('text', { x: labelX, y: labelY, 'text-anchor': centered ? 'middle' : right ? 'start' : 'end', 'dominant-baseline': 'middle' }, rulesLabels, dimNames[index]);
+                    const labelX = centered ? 800 : point[0] + (right ? 48 : -48);
+                    const labelY = centered ? point[1] + (index === 0 ? -88 : 88) : point[1];
+                    rulesSvgElement('text', { x: labelX, y: labelY, 'text-anchor': centered ? 'middle' : right ? 'start' : 'end', 'dominant-baseline': 'middle', fill: '#E5EAF2', 'font-weight': 500 }, rulesLabels, dimNames[index]);
                 });
 
                 // 右侧维度明细：与 dimNames / rankingWeightPercent / dimDescriptions 同源生成
@@ -4686,73 +4706,135 @@
 <style id="wide-screen-tuning">
     @media (min-width: 900px) {
         .main-layout { gap: 0; }
-        .left-panel { padding: 12px; }
-        .right-panel { padding: 12px 18px 10px; gap: 8px; overflow: hidden; }
-        .hero-name { font-size: clamp(2rem, 3.5vw, 3.2rem); gap: clamp(14px, 1.8vw, 30px); }
-        .hero-name .rank-number { min-width: 170px; padding: 6px 16px; font-size: 1.2rem; }
-        .hero-name .rank-number .rank-top,
-        .hero-name .rank-number .rank-hash { font-size: 1.2rem; }
-        .hero-name .rank-number .rank-digit { font-size: 1.8rem; }
-        .honor-tags { gap: 6px; padding-bottom: 2px; }
-        .honor-tag { padding: 4px 12px; font-size: .78rem; }
-        .artist-image-area { min-height: 0; border-radius: 10px; }
+        .left-panel { padding: 14px; }
+        .right-panel { padding: 18px 24px 12px; gap: 12px; overflow: hidden; }
+        .hero-name { font-size: clamp(1.95rem, 3.3vw, 3.05rem); gap: clamp(14px, 1.6vw, 24px); }
+        .hero-name .rank-number { min-width: 142px; padding: 5px 15px 5px 13px; font-size: 1.05rem; }
+        .hero-name .rank-number .rank-top { font-size: 0.88rem; }
+        .hero-name .rank-number .rank-hash { font-size: 1.1rem; }
+        .hero-name .rank-number .rank-digit { font-size: 1.75rem; }
+        .honor-tags { gap: 7px; padding-top: 8px; padding-bottom: 0; }
+        .honor-tag { padding: 4px 11px; font-size: .78rem; }
+        .artist-image-area { min-height: 0; border-radius: 4px; }
         .artist-image-area:hover { transform: none; }
-        .achievement-grid { gap: 8px; padding: 8px 12px; border-radius: 10px; }
-        .achievement-list li { font-size: .78rem; line-height: 1.35; margin-bottom: 1px; padding: 1px 3px; }
+        .achievement-grid { padding: 9px 4px; border-radius: 4px; }
+        .achievement-col { padding: 0 11px; }
+        .achievement-list li { font-size: .78rem; line-height: 1.38; margin-bottom: 1px; padding: 2px 4px; }
         .score-editor { padding: 8px 12px; margin-top: 0; }
     }
     @media (min-width: 900px) and (max-height: 760px) {
-        .right-panel { padding-top: 8px; padding-bottom: 6px; gap: 5px; }
-        .hero-name { font-size: clamp(1.7rem, 3vw, 2.6rem); }
-        .artist-image-area { min-height: 180px; }
-        .achievement-grid { padding-top: 5px; padding-bottom: 5px; }
+        .right-panel { padding-top: 12px; padding-bottom: 8px; gap: 8px; }
+        .hero-header { padding-bottom: 8px; }
+        .hero-name { font-size: clamp(1.65rem, 2.8vw, 2.45rem); }
+        .artist-image-area { min-height: 170px; }
+        .achievement-grid { padding: 7px 4px; }
     }
-    .hero-name .rank-number {
-        min-width: 223px;
-        padding: 8px 24px;
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--theme-color);
-        border-left-color: var(--theme-color);
-    }
-    .hero-name .rank-number .rank-top,
-    .hero-name .rank-number .rank-hash,
-    .hero-name .rank-number .rank-digit {
-        font-weight: 700;
-        color: var(--theme-color);
-        -webkit-text-fill-color: var(--theme-color);
-        background: none;
-        filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65));
-    }
-    .hero-name .rank-number .rank-top,
-    .hero-name .rank-number .rank-hash { font-size: 1.5rem; }
-    .hero-name .rank-number .rank-digit { font-size: 2.2rem; }
 </style>
 <style id="portrait-tool-style">
-    #portrait-tool-toggle { position:fixed; top:14px; right:14px; z-index:100001; width:38px; height:38px; border:1px solid #747474; border-radius:6px; background:#171717; color:#fff; cursor:pointer; display:grid; place-items:center; }
-    #portrait-tool { position:fixed; top:60px; right:14px; z-index:100001; width:min(340px,calc(100vw - 28px)); max-height:calc(100dvh - 80px); overflow:auto; padding:16px; border:1px solid #666; border-radius:8px; background:#171717; color:#eee; box-shadow:0 10px 32px #0009; font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif; }
-    #portrait-tool[hidden] { display:none; }
-    #portrait-tool * { letter-spacing:0; }
-    #portrait-tool .pt-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-    #portrait-tool h2 { font-size:16px; font-weight:600; }
-    #portrait-tool button,#portrait-tool select,#portrait-tool input { font:inherit; }
-    #portrait-tool button { border:1px solid #666; border-radius:4px; background:#303030; color:#fff; padding:7px 10px; cursor:pointer; }
-    #portrait-tool button:disabled { opacity:.4; cursor:not-allowed; }
-    #portrait-tool button:focus-visible,#portrait-tool select:focus-visible,#portrait-tool input:focus-visible,#portrait-tool-toggle:focus-visible { outline:2px solid #79d6bd; outline-offset:2px; }
-    #portrait-tool .pt-close { width:30px; height:30px; padding:0; display:grid; place-items:center; }
-    #portrait-tool label { display:block; margin:10px 0 5px; }
-    #portrait-tool select { width:100%; padding:7px; background:#242424; color:#fff; border:1px solid #666; border-radius:4px; }
-    #portrait-tool input[type=file] { display:block; width:100%; min-width:0; font-size:12px; }
-    #portrait-tool .pt-preview { height:210px; margin-top:12px; display:grid; place-items:center; overflow:hidden; border:1px solid #555; background-color:#eee; background-image:conic-gradient(#bcbcbc 25%,#eee 0 50%,#bcbcbc 0 75%,#eee 0); background-size:16px 16px; }
-    #portrait-tool canvas { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
-    #portrait-tool .pt-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-    #portrait-tool .pt-primary { background:#1e6555; border-color:#59b69e; }
-    #portrait-tool .pt-status { min-height:42px; margin-top:12px; overflow-wrap:anywhere; font-size:12px; color:#bde7db; }
-    #portrait-tool .pt-background { border-top:1px solid #555; margin-top:10px; padding-top:6px; }
-    #portrait-tool input[type=range] { width:100%; accent-color:#79d6bd; }
-    #portrait-tool .pt-output { font-size:12px; color:#aaa; }
-    #portrait-tool .pt-crop-controls { display:grid; gap:6px; margin-top:10px; font-size:12px; color:#aaa; }
-    #portrait-tool .pt-crop-controls label { display:grid; grid-template-columns:42px 1fr; gap:8px; align-items:center; margin:0; }
+    #portrait-tool-toggle {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 100001;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 4px;
+        background: rgba(20,24,31,0.9);
+        color: #CBD5E1;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: border-color .2s, background .2s, color .2s;
+    }
+    #portrait-tool-toggle:hover {
+        border-color: var(--theme-color);
+        background: #1B202A;
+        color: #FFFFFF;
+    }
+    #portrait-tool {
+        position: fixed;
+        top: 58px;
+        right: 14px;
+        z-index: 100001;
+        width: min(340px, calc(100vw - 28px));
+        max-height: calc(100dvh - 80px);
+        overflow: auto;
+        padding: 16px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 6px;
+        background: #161A22;
+        color: #E2E8F0;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+        font: 13px/1.5 Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+    #portrait-tool[hidden] { display: none; }
+    #portrait-tool * { letter-spacing: 0; }
+    #portrait-tool .pt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    #portrait-tool h2 { font-size: 15px; font-weight: 600; color: #F4F6FA; }
+    #portrait-tool button, #portrait-tool select, #portrait-tool input { font: inherit; }
+    #portrait-tool button {
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 4px;
+        background: rgba(255,255,255,0.05);
+        color: #F2F4F8;
+        padding: 7px 10px;
+        cursor: pointer;
+        transition: border-color .2s, background .2s;
+    }
+    #portrait-tool button:hover:not(:disabled) {
+        border-color: var(--theme-color);
+        background: rgba(var(--theme-rgb), 0.14);
+    }
+    #portrait-tool button:disabled { opacity: .4; cursor: not-allowed; }
+    #portrait-tool button:focus-visible, #portrait-tool select:focus-visible, #portrait-tool input:focus-visible, #portrait-tool-toggle:focus-visible {
+        outline: 2px solid var(--theme-color);
+        outline-offset: 2px;
+    }
+    #portrait-tool .pt-close { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; }
+    #portrait-tool label { display: block; margin: 10px 0 5px; color: #94A0B2; font-weight: 500; font-size: 12px; }
+    #portrait-tool select {
+        width: 100%;
+        padding: 7px;
+        background: #101318;
+        color: #F2F4F8;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 4px;
+    }
+    #portrait-tool input[type=file] { display: block; width: 100%; min-width: 0; font-size: 12px; color: #C5D0E0; }
+    #portrait-tool .pt-preview {
+        height: 210px;
+        margin-top: 12px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 4px;
+        background-color: #181C24;
+        background-image: conic-gradient(#202632 25%, #181c24 0 50%, #202632 0 75%, #181c24 0);
+        background-size: 16px 16px;
+    }
+    #portrait-tool canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+    #portrait-tool .pt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #portrait-tool .pt-primary {
+        background: rgba(var(--theme-rgb), 0.2);
+        border-color: var(--theme-color);
+        color: #FFFFFF;
+        font-weight: 600;
+    }
+    #portrait-tool .pt-status { min-height: 42px; margin-top: 12px; overflow-wrap: anywhere; font-size: 12px; color: var(--theme-light); }
+    #portrait-tool .pt-background { border-top: 1px solid rgba(255,255,255,0.08); margin-top: 10px; padding-top: 6px; }
+    #portrait-tool input[type=range] { width: 100%; accent-color: var(--theme-color); }
+    #portrait-tool .pt-output { font-size: 12px; color: #94A0B2; }
+    #portrait-tool .pt-crop-controls { display: grid; gap: 6px; margin-top: 10px; font-size: 12px; color: #94A0B2; }
+    #portrait-tool .pt-crop-controls label { display: grid; grid-template-columns: 42px 1fr; gap: 8px; align-items: center; margin: 0; }
 </style>
 <button id="portrait-tool-toggle" type="button" aria-label="打开照片管理面板" aria-expanded="false" aria-controls="portrait-tool" title="照片管理">
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
@@ -4777,11 +4859,17 @@
 </section>
 <style id="template-custom-style">
     #photoLoaderToggle,#localPhotoBar{display:none!important}
-    #template-custom-toggle{position:fixed;left:14px;top:14px;z-index:100001;border:1px solid #777;border-radius:6px;background:#171717;color:#fff;padding:8px 12px;cursor:pointer}
-    #template-custom{position:fixed;left:14px;top:58px;z-index:100001;width:300px;padding:14px;border:1px solid #666;border-radius:8px;background:#171717;color:#eee;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;box-shadow:0 10px 30px #0009}
-    #template-custom[hidden]{display:none} #template-custom label{display:block;margin:8px 0 4px;color:#bbb} #template-custom input{width:100%;padding:6px;background:#242424;border:1px solid #666;color:#fff;border-radius:4px} #template-custom button{margin-top:10px;padding:6px 9px;background:#303030;color:#fff;border:1px solid #666;border-radius:4px;cursor:pointer}
-    #template-custom .template-custom-hint{margin:10px 0 0;padding-top:8px;border-top:1px solid #444;color:#999;font-size:12px;line-height:1.7}
-    #template-custom .template-custom-hint code{background:#2a2a2a;padding:1px 4px;border-radius:3px;color:#d9c78e}
+    #template-custom-toggle{position:fixed;left:14px;top:14px;z-index:100001;border:1px solid rgba(255,255,255,0.14);border-radius:4px;background:rgba(20,24,31,0.9);color:#CBD5E1;padding:7px 13px;font:500 13px/1.2 Inter,"Noto Sans SC","Microsoft YaHei",sans-serif;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+    #template-custom-toggle:hover{border-color:var(--theme-color);background:#1B202A;color:#FFFFFF}
+    #template-custom{position:fixed;left:14px;top:56px;z-index:100001;width:300px;padding:15px;border:1px solid rgba(255,255,255,0.12);border-radius:6px;background:#161A22;color:#E2E8F0;font:13px/1.5 Inter,"Noto Sans SC","Microsoft YaHei",sans-serif;box-shadow:0 16px 40px rgba(0,0,0,0.6)}
+    #template-custom[hidden]{display:none}
+    #template-custom label{display:block;margin:8px 0 4px;color:#94A0B2;font-weight:500;font-size:12px}
+    #template-custom input{width:100%;padding:6px 8px;background:#101318;border:1px solid rgba(255,255,255,0.14);color:#F2F4F8;border-radius:4px}
+    #template-custom input:focus{outline:none;border-color:var(--theme-color)}
+    #template-custom button{margin-top:10px;padding:7px 12px;background:rgba(var(--theme-rgb),0.18);color:#FFFFFF;border:1px solid var(--theme-color);border-radius:4px;font-weight:600;cursor:pointer;transition:background .2s}
+    #template-custom button:hover{background:rgba(var(--theme-rgb),0.32)}
+    #template-custom .template-custom-hint{margin:10px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);color:#8591A4;font-size:12px;line-height:1.7}
+    #template-custom .template-custom-hint code{background:rgba(255,255,255,0.06);padding:1px 5px;border-radius:3px;color:var(--theme-light)}
 </style>
 <!--
     展示模式：给录屏 / 投屏 / 现场演示用。
@@ -4814,15 +4902,16 @@
         transform: translateX(-50%);
         z-index: 100002;
         padding: 8px 18px;
-        border-radius: 999px;
-        background: rgba(20, 20, 22, 0.88);
-        border: 1px solid rgba(212, 175, 55, 0.5);
-        color: #E7CF7A;
-        font: 13px/1.4 Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
-        letter-spacing: 0.06em;
+        border-radius: 4px;
+        background: rgba(20, 24, 31, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #F2F4F8;
+        font: 500 13px/1.4 Inter, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        letter-spacing: 0.04em;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.35s ease;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
     #mode-toast.show { opacity: 1; }
 </style>
@@ -5529,61 +5618,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .bg-rank-watermark,
 .transition-rank-number,
 .best-rank-number,
-.best-stage-name {
-    font-family: "Orbitron", sans-serif;
-}
+.best-stage-name,
 .hero-name .rank-number,
 .hero-name .rank-number .rank-top,
 .hero-name .rank-number .rank-hash,
 .hero-name .rank-number .rank-digit {
-    font-family: "Ranking Inter", "Microsoft YaHei", sans-serif;
-}
-
-/* 移除左右硬分隔，以连续背景衬托悬浮照片板。 */
-.right-panel {
-    border-left: 0;
-    background: linear-gradient(150deg, rgba(255,255,255,.025), rgba(var(--theme-rgb),.025) 48%, transparent);
-}
-.artist-image-area,
-.artist-image-area.has-best-artwork {
-    border: 0;
-    border-radius: 8px;
-    isolation: isolate;
-    background-color: rgba(255,255,255,.045);
-    background-image: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.025) 38%, rgba(var(--theme-rgb),.055) 74%, rgba(255,255,255,.045));
-    -webkit-backdrop-filter: blur(24px) saturate(135%);
-    backdrop-filter: blur(24px) saturate(135%);
-    box-shadow: 0 16px 32px -14px rgba(0,0,0,.65), 0 4px 8px -4px rgba(0,0,0,.38);
-}
-.artist-image-area.has-best-artwork {
-    background-image: linear-gradient(135deg, rgba(255,255,255,.12), rgba(8,8,8,.45)), var(--best-background-image);
-}
-.artist-image-area::before {
-    inset: 0;
-    width: auto;
-    height: auto;
-    border-radius: inherit;
-    background: linear-gradient(128deg, rgba(255,255,255,.07), transparent 32%, transparent 72%, rgba(255,255,255,.025));
-    z-index: 0;
-}
-.artist-image-area::after {
-    inset: auto 12% 0;
-    width: auto;
-    height: 8px;
-    border: 0;
-    border-radius: 50%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
-    filter: blur(5px);
-    z-index: 0;
-}
-.artist-image-area:hover {
-    transform: perspective(1200px) translateY(-3px) rotateX(1deg);
-    box-shadow: 0 22px 40px -16px rgba(0,0,0,.72), 0 6px 12px -6px rgba(var(--theme-rgb),.15);
-}
-.artist-image-area.drag-over {
-    border: 0;
-    outline: 2px dashed rgba(var(--theme-light-rgb),.8);
-    outline-offset: -6px;
+    font-family: "Ranking Inter", "Inter", "Microsoft YaHei", sans-serif;
 }
 @media (prefers-reduced-motion: reduce) {
     .artist-image-area:hover { transform: none; }
@@ -5591,61 +5631,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 </style>
 <style id="singer-floating-frosted-glass">
-/* 移除右侧的人工亮底，让玻璃真正透出原页面背景和粒子。左侧自有底色不变。 */
-.main-layout { background: transparent; }
-.main-layout::after { display: none; }
 .left-panel, .right-panel { z-index: 1; }
-
-/* 整个歌手展示区是一块悬浮磨砂板；不降低内容透明度，也不模糊照片。 */
-.right-panel {
-    margin: 14px 16px 14px 8px;
-    border: 0;
-    border-radius: 8px;
-    isolation: isolate;
-    background: linear-gradient(145deg, rgba(255,255,255,.028), rgba(255,255,255,.008) 48%, rgba(255,255,255,.018));
-    -webkit-backdrop-filter: blur(10px) saturate(110%);
-    backdrop-filter: blur(10px) saturate(110%);
-    box-shadow:
-        0 12px 24px -16px rgba(0,0,0,.24),
-        inset 0 6px 18px -14px rgba(255,255,255,.12);
+.right-panel .artist-image-area.drag-over {
+    border: 2px dashed var(--theme-color);
+    outline: none;
 }
-.right-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: -1;
-    background: linear-gradient(118deg, rgba(255,255,255,.018), transparent 35%, transparent 74%, rgba(255,255,255,.006));
-}
-.right-panel::after { display: none; }
-.right-panel .artist-image-area,
-.right-panel .artist-image-area.has-best-artwork {
-    border: 0;
-    background-color: transparent;
-    background-image: linear-gradient(135deg, rgba(255,255,255,.018), transparent 60%);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-}
-.right-panel .artist-image-area.has-best-artwork {
-    background-image: linear-gradient(135deg, rgba(255,255,255,.015), rgba(0,0,0,.12)), var(--best-background-image);
-}
-.right-panel .artist-image-area::before,
-.right-panel .artist-image-area::after { opacity: .18; }
-.right-panel .artist-image-area:hover { box-shadow: 0 10px 20px -16px rgba(0,0,0,.22); }
-.right-panel .achievement-grid {
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-}
-@media (max-width: 899px) {
-    .right-panel { margin: 8px 10px 8px 4px; }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .right-panel { background-color: rgba(255,255,255,.025); }
-}
-
 </style>
 </body>
 </html>
